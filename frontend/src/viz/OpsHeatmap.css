@@ -1,0 +1,201 @@
+/*
+ * OpsHeatmap — operations heatmap.
+ * Tokens only: the ramp is a color-mix of --dawn into --panel, scaled by
+ * --oh-v (the cell's 0–1 position between the payload's min and max).
+ * No motion is used, so there is nothing to disable for reduced motion.
+ */
+
+.ops-heatmap { margin-bottom: var(--sp-6); }
+
+.oh-body { display: flex; flex-direction: column; gap: var(--sp-3); }
+
+/* The only focusable region: keeps 13 columns readable on a phone without
+ * ever widening the page (VizFrame clips its own overflow). */
+.oh-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
+  padding-bottom: var(--sp-1);
+  border-radius: var(--r-sm);
+}
+.oh-scroll:focus-visible { outline: 2px solid var(--dawn); outline-offset: 3px; }
+
+.oh-grid {
+  display: grid;
+  grid-template-columns: 9.25rem repeat(var(--oh-count), minmax(2.35rem, 1fr));
+  gap: 3px;
+  align-items: stretch;
+}
+
+/* ── Header row ───────────────────────────────────────────────────────────── */
+
+.oh-corner,
+.oh-hour {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .58rem;
+  letter-spacing: .04em;
+  color: var(--ink-muted);
+}
+.oh-corner {
+  justify-content: flex-start;
+  padding-left: 2px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.oh-hour { position: relative; }
+.oh-hour--now { color: var(--ink); font-weight: 700; }
+.oh-hour--now::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink-muted);
+}
+
+/* ── Building labels ──────────────────────────────────────────────────────── */
+
+.oh-row-label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: var(--sp-2);
+  font-size: .72rem;
+  color: var(--ink);
+}
+.oh-row-label > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Cells ────────────────────────────────────────────────────────────────── */
+
+.oh-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--dawn) calc(6% + 40% * var(--oh-v, 0)), var(--panel));
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .58rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.oh-cell-value { position: relative; z-index: 1; }
+
+.oh-cell--now { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-muted) 62%, transparent); }
+
+.oh-cell--empty {
+  background: color-mix(in srgb, var(--line) 30%, var(--panel));
+  color: var(--ink-muted);
+}
+
+/* Two non-color cues on top of the red outline: a diagonal tick and a "!" */
+.oh-cell--anomaly {
+  border-color: var(--red);
+  background: color-mix(
+    in srgb,
+    var(--red) 8%,
+    color-mix(in srgb, var(--dawn) calc(6% + 40% * var(--oh-v, 0)), var(--panel))
+  );
+}
+.oh-cell--anomaly::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  opacity: .5;
+  pointer-events: none;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    color-mix(in srgb, var(--red) 60%, transparent) calc(50% - 1px),
+    color-mix(in srgb, var(--red) 60%, transparent) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.oh-cell-flag {
+  position: absolute;
+  top: -2px;
+  right: 1px;
+  z-index: 1;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--red);
+}
+
+/* ── Legend ───────────────────────────────────────────────────────────────── */
+
+.oh-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  font-size: .72rem;
+  color: var(--ink-muted);
+}
+.oh-scale { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.oh-scale-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+.oh-ramp {
+  width: 108px;
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--dawn) 6%, var(--panel)) 0%,
+    color-mix(in srgb, var(--dawn) 46%, var(--panel)) 100%
+  );
+}
+.oh-scale-caption { color: var(--ink-muted); }
+
+.oh-anomaly-key { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.oh-anomaly-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--red) 8%, var(--panel));
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--red);
+}
+.oh-muted { color: var(--ink-muted); }
+.oh-now-key { color: var(--ink-muted); }
+
+.oh-note { margin: 0; font-size: .72rem; color: var(--ink-muted); }
+
+/* ── Phone: tighter labels, cells keep a readable minimum and scroll ─────── */
+
+@media (max-width: 700px) {
+  .oh-grid {
+    grid-template-columns: 6.75rem repeat(var(--oh-count), minmax(2.35rem, 1fr));
+    gap: 2px;
+  }
+  .oh-row-label { font-size: .66rem; }
+  .oh-cell { min-height: 24px; border-radius: 4px; }
+  .oh-ramp { width: 80px; }
+}

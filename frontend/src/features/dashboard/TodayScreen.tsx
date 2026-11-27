@@ -26,6 +26,7 @@ import { AutonomySheet } from './AutonomySheet'
 import { SignalFlow } from '../../viz/SignalFlow'
 import { CampusMapViz } from '../../viz/CampusMapViz'
 import { DayTimeline } from '../../viz/DayTimeline'
+import { WhyPath } from '../../viz/WhyPath'
 
 // ── Human-readable action descriptions ───────────────────────────────────────
 function describeAction(action: Move['actions'][number]): string {
@@ -174,9 +175,15 @@ function TodaySummary({ events, tasks, now }: { events: CalendarEvent[]; tasks: 
 // ── Why drawer ────────────────────────────────────────────────────────────────
 function WhyDrawer({ move, open, onClose }: { move: Move | null; open: boolean; onClose: () => void }) {
   if (!move) return null
+  const whyEventId = move.kind === 'deadline_risk'
+    ? 'deadline'
+    : ['conflict', 'schedule_conflict', 'change_impact', 'forecast_change', 'campus_closure'].includes(move.kind)
+      ? 'fair'
+      : 'incident'
   return (
     <Sheet open={open} onClose={onClose} title="Why AURORA proposed this">
       <div className="why-drawer">
+        <WhyPath compact eventId={whyEventId} />
         <h4 className="why-section-title">Evidence</h4>
         <ul className="why-evidence-list">
           {move.why.map((w, i) => (

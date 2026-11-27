@@ -590,10 +590,10 @@ export default function EventSpinePage() {
 
       {/* Projection visuals (demo id "incident", per the showpiece contract) */}
       <div className="es-viz-stack">
-        <EventSpineViz eventId="incident" />
+        <EventSpineViz eventId={id ?? 'incident'} />
         <div className="es-viz-pair">
-          <ImpactRibbons eventId="incident" />
-          <ReachRings eventId="incident" />
+          <ImpactRibbons eventId={id ?? 'incident'} />
+          <ReachRings eventId={id ?? 'incident'} />
         </div>
       </div>
 

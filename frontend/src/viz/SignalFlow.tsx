@@ -43,6 +43,22 @@ const BUCKET = {
 /** A feed is "live" while one of its signals arrived within this many minutes. */
 const LIVE_WINDOW_MIN = 30
 
+/** Sparkline box in user units; the rendered SVG is the same 72 × 22. */
+const SPARK = { w: 72, h: 22, pad: 2.5 } as const
+/** The KPI series is bucketed by hour, starting with the 07:00 hour. */
+const SPARK_FIRST_HOUR = 7
+
+type KpiKey = 'processed' | 'decision' | 'handled' | 'filtered'
+
+const KPI_KEYS: KpiKey[] = ['processed', 'decision', 'handled', 'filtered']
+
+interface Spark {
+  path: string
+  area: string
+  lastX: number
+  lastY: number
+}
+
 interface Derived {
   feeds: string[]
   arrived: FlowSignal[]
@@ -116,6 +132,77 @@ function derive(data: FlowData): Derived {
   }
 }
 
+/**
+ * Cumulative hourly series behind the KPI sparklines.
+ *
+ * One bucket per hour from 07:00 through the hour containing `now`, each value
+ * the running total of signals that have arrived by the end of that bucket.
+ * It records the simulated day so far — it never extrapolates.
+ */
+function buildSparkSeries(
+  arrived: FlowSignal[],
+  nowMinute: number | null,
+): Record<KpiKey, number[]> {
+  const lastArrived = arrived.reduce(
+    (latest, signal) => Math.max(latest, signal.minute),
+    SPARK_FIRST_HOUR * 60,
+  )
+  const lastHour = Math.max(SPARK_FIRST_HOUR, Math.floor((nowMinute ?? lastArrived) / 60))
+  const buckets = Math.max(1, lastHour - SPARK_FIRST_HOUR + 1)
+
+  const perBucket: Record<KpiKey, number[]> = {
+    processed: new Array<number>(buckets).fill(0),
+    decision: new Array<number>(buckets).fill(0),
+    handled: new Array<number>(buckets).fill(0),
+    filtered: new Array<number>(buckets).fill(0),
+  }
+
+  for (const signal of arrived) {
+    // Clamp rather than drop, so the series total still equals counts.processed.
+    const index = Math.min(
+      buckets - 1,
+      Math.max(0, Math.floor(signal.minute / 60) - SPARK_FIRST_HOUR),
+    )
+    perBucket.processed[index] += 1
+    perBucket[signal.outcome][index] += 1
+  }
+
+  const series = {} as Record<KpiKey, number[]>
+  for (const key of KPI_KEYS) {
+    let running = 0
+    series[key] = perBucket[key].map(value => {
+      running += value
+      return running
+    })
+  }
+  return series
+}
+
+/**
+ * Inline SVG path for one series. A single bucket is repeated so the path is
+ * still drawable; a flat series sits on the baseline instead of vanishing.
+ */
+function sparkGeometry(values: number[]): Spark {
+  const points = values.length >= 2 ? values : [values[0] ?? 0, values[0] ?? 0]
+  const max = Math.max(1, ...points)
+  const spanX = SPARK.w - SPARK.pad * 2
+  const spanY = SPARK.h - SPARK.pad * 2
+  const stepX = spanX / (points.length - 1)
+  const coords = points.map((value, index) => ({
+    x: SPARK.pad + index * stepX,
+    y: SPARK.h - SPARK.pad - (value / max) * spanY,
+  }))
+  const path = coords
+    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
+    .join(' ')
+  const baseline = (SPARK.h - SPARK.pad).toFixed(2)
+  const area =
+    `${path} L ${(SPARK.w - SPARK.pad).toFixed(2)} ${baseline}` +
+    ` L ${SPARK.pad.toFixed(2)} ${baseline} Z`
+
+  return { path, area, lastX: coords[coords.length - 1].x, lastY: coords[coords.length - 1].y }
+}
+
 interface FlowDrawingProps {
   data: FlowData
   derived: Derived
@@ -126,7 +213,7 @@ function FlowDrawing({ data, derived }: FlowDrawingProps) {
   const uid = `sf-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const edgeGradientId = `${uid}-edge`
 
-  const { feeds, feedCount, latestByFeed, latestByOutcome, pulses, nowMinute, total } = derived
+  const { feeds, arrived, feedCount, latestByFeed, latestByOutcome, pulses, nowMinute, total } = derived
   const { counts } = data
 
   // Lay the feeds out symmetrically around the core, whatever the API sends.
@@ -157,11 +244,19 @@ function FlowDrawing({ data, derived }: FlowDrawingProps) {
   const processedFraction = total > 0 ? counts.processed / total : 0
   const outcomeFraction = (value: number) => (counts.processed > 0 ? value / counts.processed : 0)
 
-  const kpis: { key: string; label: string; value: number; fraction: number }[] = [
-    { key: 'processed', label: 'Processed', value: counts.processed, fraction: processedFraction },
-    { key: 'decision', label: 'Decisions', value: counts.decision, fraction: outcomeFraction(counts.decision) },
-    { key: 'handled', label: 'Handled', value: counts.handled, fraction: outcomeFraction(counts.handled) },
-    { key: 'filtered', label: 'Filtered', value: counts.filtered, fraction: outcomeFraction(counts.filtered) },
+  const sparkSeries = buildSparkSeries(arrived, nowMinute)
+
+  const kpis: {
+    key: KpiKey
+    label: string
+    value: number
+    fraction: number
+    spark: Spark
+  }[] = [
+    { key: 'processed', label: 'Processed', value: counts.processed, fraction: processedFraction, spark: sparkGeometry(sparkSeries.processed) },
+    { key: 'decision', label: 'Decisions', value: counts.decision, fraction: outcomeFraction(counts.decision), spark: sparkGeometry(sparkSeries.decision) },
+    { key: 'handled', label: 'Handled', value: counts.handled, fraction: outcomeFraction(counts.handled), spark: sparkGeometry(sparkSeries.handled) },
+    { key: 'filtered', label: 'Filtered', value: counts.filtered, fraction: outcomeFraction(counts.filtered), spark: sparkGeometry(sparkSeries.filtered) },
   ]
 
   return (
@@ -360,7 +455,7 @@ function FlowDrawing({ data, derived }: FlowDrawingProps) {
         </div>
       </div>
 
-      {/* KPI strip: values plus drawn bar widths. */}
+      {/* KPI strip: values, cumulative sparklines and drawn bar widths. */}
       <div className="sf-kpi">
         <div className="sf-kpi-head">
           <span className="sf-kpi-title">Today at a glance</span>
@@ -376,13 +471,34 @@ function FlowDrawing({ data, derived }: FlowDrawingProps) {
               style={{ '--sf-frac': String(kpi.fraction) } as CSSProperties}
             >
               <span className="sf-kpi-label">{kpi.label}</span>
-              <span className="sf-kpi-value">{kpi.value}</span>
+              <div className="sf-kpi-main">
+                <span className="sf-kpi-value">{kpi.value}</span>
+                {/* Decorative: the value and the hidden table carry the facts. */}
+                <svg
+                  className="sf-kpi-spark"
+                  viewBox={`0 0 ${SPARK.w} ${SPARK.h}`}
+                  width={SPARK.w}
+                  height={SPARK.h}
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path className="sf-kpi-spark-area" d={kpi.spark.area} />
+                  <path className="sf-kpi-spark-line" d={kpi.spark.path} />
+                  <circle
+                    className="sf-kpi-spark-dot"
+                    cx={kpi.spark.lastX}
+                    cy={kpi.spark.lastY}
+                    r={1.9}
+                  />
+                </svg>
+              </div>
               <span className="sf-kpi-track" aria-hidden="true">
                 <span className="sf-kpi-fill" />
               </span>
             </div>
           ))}
         </div>
+        <p className="sf-kpi-caption">cumulative · from this simulated day</p>
       </div>
 
       <div className="viz-legend sf-legend">

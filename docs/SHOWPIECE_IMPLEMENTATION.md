@@ -15,11 +15,11 @@ several tier-B items are not.
 | Milestone | Status | What is in the app |
 |---|---|---|
 | **S0** — story real + reachability | **Done (engine path)** | `POST /sim/start {"scenario_id":"connected_campus_day"}` runs on all four loaded tenants. `app/services/campus/day_runner.py` walks the pack timeline through the real services: canonical events, workflow transitions, entity-graph room updates and `notifications`. Facilities, AcadOps, both instructors, IT and the affected students get engine-produced work items / inbox rows; Dana gets none. Persona / tenant / bell / clock live in a global header at every width (390 → 1440), persisted in `sessionStorage`. |
-| **S1** — visual API + primitives | **Done** | `GET /viz/flow`, `/viz/map`, `/viz/spine/{event}`, `/viz/impact/{event}`, `/viz/reach/{event}`, `/viz/day`, `/viz/portability`. Server-computed, role-projected, small-count suppressed. Frontend geometry module + accessible frame + hidden table equivalents. |
+| **S1** — visual API + primitives | **Done** | `GET /viz/flow`, `/map`, `/spine/{event}`, `/impact/{event}`, `/reach/{event}`, `/day`, `/portability`, `/heatmap`, `/why/{event}`, `/verify/{event}`. Server-computed, role-projected, small-count suppressed. Geometry module with 27 Vitest tests, accessible frame, hidden tables, label map, no-fixture guard. |
 | **S2** — signature visuals 1–5 | **Done** | Signal flow (Today), Campus map (Today + Facilities), Event spine (Event Spine), Impact ribbons + Reach rings (Event Spine). Loading / empty / error states; reduced-motion; `<5` privacy. |
-| **S3** — more visuals (tier B) | **Partial** | Day timeline (visual 6), portability wall (visual 7) and the evaluation bars are built. The operations heatmap, why-path graph and AI-verification diff are **not** built. |
+| **S3** — more visuals (tier B) | **Done** | Day timeline (6), portability wall (7), KPI sparklines, operations heatmap, why-path graph, AI-verification diff and evaluation bars. |
 | **S4** — opening + presenter (tier A) | **Done** | `DayOpening` once per session (skippable, reduced-motion variant); presenter keys `Space → 1–4 P T H C ?`; caption strip off by default. Tier-B responsive/copy pass is partial. |
-| **S5** — screenshots + docs | **Done** | `frontend/scripts/visual_shots.py` (66 images: 60 scene/viewport/theme shots + 6 element details) + README strip + updated submission docs + this file + `RECORDING_NOTES.md`. |
+| **S5** — screenshots + docs | **Done** | `frontend/scripts/visual_shots.py` (78 images: 68 scene/viewport/theme shots + 10 element details) + README strip + updated submission docs + this file + `RECORDING_NOTES.md`. |
 
 ---
 
@@ -126,18 +126,18 @@ interactive controls), which cleared the remaining serious axe findings.
 
 ```text
 cd backend && source .venv/bin/activate && python -m pytest -q
-489 passed, 3 skipped, 3 warnings in 30.80s
+493 passed, 3 skipped, 3 warnings in 33.46s
 
 cd frontend && npm run type-check
 tsc --noEmit             # exit 0, 0 errors
 
 cd frontend && npm run build
-✓ 2162 modules transformed
-dist/assets/index-BNrWJt2D.js   386.14 kB │ gzip: 113.89 kB
-✓ built in 1.40s
+✓ 2168 modules transformed
+dist/assets/index-B8RZKDzD.js   401.33 kB │ gzip: 118.53 kB
+✓ built in 1.27s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
-wrote 66 screenshots to docs/screenshots/showpiece
+wrote 78 screenshots to docs/screenshots/showpiece
 ```
 
 Axe (WCAG 2 A/AA, `serious` + `critical`) on `/`, `/facilities`,
@@ -176,26 +176,42 @@ All in `docs/screenshots/showpiece/`.
 - `sbu_demo_1220_portability_desktop_dark.png` — four cards at the same instant:
   SBU 12:20 PM, Northbridge 11:20 AM, Pacific 9:20 AM, Rhine 18:20 (24-hour),
   each with term/credit/week metadata and its own campus dot pattern.
-- Light-theme variants of Today, Facilities and Event Spine.
+- `sbu_demo_1220_heatmap_desktop_dark.png` — 9 buildings × 13 hours,
+  pale-to-teal temperature ramp, Javits 10:00 outlined with a `!`, "Cooling
+  fault" legend, now marker on 12:00.
+- `sbu_demo_1220_verification_desktop_dark.png` — model sentence with 27.8, 2,
+  168, 120 in green and only `201` in red; five VERIFIED fact rows, one
+  REJECTED room with its reason, mock-provider fallback.
+- `sbu_demo_1220_trust_desktop_dark.png` — evaluation bars, verification diff,
+  suite table and the four-university wall on one screen.
+- Light-theme variants of Today, Facilities, Event Spine and Trust.
 
 ---
 
 ## 6. Known gaps (honest list)
 
-1. **The operations heatmap, why-path graph and AI-verification diff are not
-   built.** All seven reference visuals are now in the app; these three are
-   extra Section 6 suggestions, not part of the cut line.
-2. **Event Spine real ids.** The demo page passes `eventId="incident"`; opening
-   a canonical DB id falls back to the incident spine, and `/canonical-events/{id}`
-   for a pack-only event can 404.
-3. **The legacy Facts / discussion / what-if sections** below the new Event
-   Spine are still the old components for real canonical events; for the demo
-   id they are not shown.
-4. **`/sim` advance clock is process-global**, not per tenant (the underlying
-   engine limitation). The `/viz/*` projection prefers the tenant's own
-   `SimState.virtual_now`, so a second tenant's screenshots do not drift. The
-   header and portability wall now carry the same story time into a new tenant,
-   but one process still runs one virtual clock at a time.
-5. **No unit test runner on the frontend.** The geometry module is pure and
-   typed, but the repo still has no Vitest setup; geometry is exercised by the
-   TypeScript build and the rendered screenshots rather than by unit tests.
+All seven signature visuals, the tier-B extras and the quality gates are now
+built. What remains is product-level, not showpiece-level:
+
+1. **The AI is the mock provider.** The verification diff is real in shape
+   (model text, fact set, verifier result) but the text is deterministic; the
+   watsonx path is code-reviewed, not executed. No API key is configured.
+2. **Retrieval eval is “not run”** because the eval report has no retrieval
+   cases in this environment; the bar chart shows that honestly.
+3. **No real screen-reader pass.** Accessibility is verified with axe at
+   1440/390 and dark/light (0 serious/critical) and hidden data tables, not
+   with VoiceOver/NVDA.
+4. **Real canonical ids on the Event Spine** now classify by event type
+   (incident / service_disruption / event_change) and render a matching
+   spine, but a canonical id for a workflow without a scenario spine (e.g.
+   course_update) still falls back to the incident view.
+5. **`/sim` writes both a per-tenant clock and the legacy global clock.**
+   Requests are tenant-scoped via a contextvar, and `/viz` prefers the tenant
+   `SimState`; a process still hosts one simulation at a time in the sense that
+   the demo advances one tenant clock per request, but switching tenants now
+   carries the story time correctly.
+6. **Frontend unit tests cover pure geometry, the label map and the
+   no-fixture guard** (27 tests). They do not render React components; visual
+   correctness is covered by the 78 screenshots and the axe gate.
+7. **No ESLint run.** ESLint is not installed in this environment; TypeScript
+   strict, Vitest and axe are the gates that actually ran.

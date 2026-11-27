@@ -1,0 +1,174 @@
+/* VerificationDiff — token-only colours (color-mix allowed), no hex. */
+
+.verification-diff { margin-bottom: var(--sp-6); }
+
+.vd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .vd-grid { grid-template-columns: 1fr; }
+}
+
+.vd-col {
+  min-width: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--panel) 94%, var(--paper));
+}
+.vd-col-facts { background: var(--panel); }
+
+.vd-col-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.vd-count {
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+
+/* ── Left: the model sentence ───────────────────────────────────────────── */
+.vd-model {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.vd-num {
+  padding: 0 2px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Verified = green tint + solid underline (shape cue, not colour alone). */
+.vd-num-verified {
+  background: color-mix(in srgb, var(--dawn) 18%, transparent);
+  color: color-mix(in srgb, var(--dawn) 82%, var(--ink));
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--dawn);
+}
+/* Rejected = red tint + wavy underline. */
+.vd-num-rejected {
+  background: color-mix(in srgb, var(--red) 16%, transparent);
+  color: var(--red);
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--red);
+}
+
+.vd-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: var(--sp-3) 0 0;
+  font-size: .64rem;
+  color: var(--ink-muted);
+}
+.vd-key .vd-num { font-size: .64rem; }
+.vd-key-sep { color: var(--line); }
+
+/* ── Right: the fact set ────────────────────────────────────────────────── */
+.vd-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.vd-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: 0 0 var(--sp-2);
+  border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+  font-size: .78rem;
+}
+.vd-fact:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.vd-badge {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  font-size: .56rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vd-badge-verified {
+  background: color-mix(in srgb, var(--dawn) 14%, var(--paper));
+  color: var(--dawn);
+}
+.vd-badge-rejected {
+  background: color-mix(in srgb, var(--red) 14%, var(--paper));
+  color: var(--red);
+}
+
+.vd-fact-body { min-width: 0; }
+.vd-fact-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+.vd-fact-label { font-weight: 700; color: var(--ink); }
+.vd-fact-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .74rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.vd-fact-source { color: var(--ink-muted); font-size: .7rem; }
+.vd-fact-rejected .vd-fact-value { color: var(--red); }
+.vd-sep { color: var(--line); }
+
+.vd-reason {
+  display: block;
+  margin-top: 2px;
+  font-size: .7rem;
+  line-height: 1.45;
+  color: var(--red);
+}
+
+/* ── Fallback line ──────────────────────────────────────────────────────── */
+.vd-fallback {
+  margin: var(--sp-3) 0 0;
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--line);
+  font-size: .72rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verification-diff,
+  .verification-diff * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

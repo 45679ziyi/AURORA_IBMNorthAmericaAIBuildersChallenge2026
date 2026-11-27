@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getWorkItems, transitionWorkItem, type WorkItem } from '../../api/client'
 import { useIdentity } from '../../hooks/useIdentity'
 import { CampusMapViz } from '../../viz/CampusMapViz'
+import { OpsHeatmap } from '../../viz/OpsHeatmap'
 import { LoadingState } from '../../components/states/LoadingState'
 import { ErrorState } from '../../components/states/ErrorState'
 import { EmptyState } from '../../components/states/EmptyState'
@@ -83,6 +84,9 @@ export default function FacilitiesScreen() {
       <div className="facilities-map-top">
         <CampusMapViz />
       </div>
+
+      {/* Operations heatmap: buildings × hours, full width, above the queue */}
+      <OpsHeatmap />
 
       <div className="facilities-layout">
         {/* Left: work queue */}

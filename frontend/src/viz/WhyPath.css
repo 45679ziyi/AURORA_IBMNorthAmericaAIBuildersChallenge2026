@@ -1,0 +1,125 @@
+/* WhyPath — token-only colours; no hex, no inline styles. */
+
+.wp-compact {
+  margin: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--panel) 92%, var(--paper));
+}
+
+.wp-canvas { width: 100%; }
+
+.wp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ── Kind legend (also spelled out in the aria label / hidden table) ─────── */
+.wp-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-size: .66rem;
+  color: var(--ink-muted);
+}
+.wp-kind { display: inline-flex; align-items: center; gap: 5px; }
+.wp-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--ink-muted);
+}
+.wp-swatch-dawn { background: var(--dawn); }
+.wp-swatch-violet { background: var(--violet); }
+.wp-swatch-amber { background: var(--amber); }
+.wp-swatch-red { background: var(--red); }
+.wp-swatch-muted { background: var(--ink-muted); }
+
+/* ── Nodes ──────────────────────────────────────────────────────────────── */
+.wp-node {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+.wp-node-group.wp-node-dawn .wp-node {
+  stroke: var(--dawn);
+  fill: color-mix(in srgb, var(--dawn) 12%, var(--panel));
+}
+.wp-node-group.wp-node-violet .wp-node {
+  stroke: var(--violet);
+  fill: color-mix(in srgb, var(--violet) 12%, var(--panel));
+}
+.wp-node-group.wp-node-amber .wp-node {
+  stroke: var(--amber);
+  fill: color-mix(in srgb, var(--amber) 14%, var(--panel));
+}
+.wp-node-group.wp-node-red .wp-node {
+  stroke: var(--red);
+  fill: color-mix(in srgb, var(--red) 12%, var(--panel));
+}
+.wp-node-group.wp-node-muted .wp-node {
+  stroke: var(--ink-muted);
+  fill: color-mix(in srgb, var(--line) 24%, var(--panel));
+}
+
+.wp-node-label {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+/* ── Edges ──────────────────────────────────────────────────────────────── */
+.wp-edge {
+  stroke: var(--ink-muted);
+  stroke-width: 1.4;
+  opacity: .65;
+}
+.wp-edge-long { stroke-dasharray: 3 3; }
+.wp-arrow-head { fill: var(--ink-muted); }
+
+.wp-edge-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 8.4px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* ── Sentence under the graph ───────────────────────────────────────────── */
+.wp-path-text {
+  margin: var(--sp-2) 0 0;
+  padding-top: var(--sp-2);
+  border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+  font-size: .78rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+/* ── Non-compact frame alignment ────────────────────────────────────────── */
+.why-path .viz-frame-body { min-height: 120px; }
+
+/* ── States (compact drawer) ────────────────────────────────────────────── */
+.wp-state {
+  margin: 0;
+  padding: var(--sp-3) 0;
+  font-size: .82rem;
+  color: var(--ink-muted);
+}
+.wp-state-error { color: var(--red); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-compact,
+  .wp-compact *,
+  .why-path,
+  .why-path * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

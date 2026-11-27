@@ -41,6 +41,8 @@ SCREENS = [
     ("rhine_demo", "13:35", "/", "student_alex", "today"),
     ("rhine_demo", "13:35", "/facilities", "facilities_morgan", "facilities"),
     ("rhine_demo", "13:35", "/events/incident", "student_alex", "spine-student"),
+    ("sbu_demo", "12:20", "/trust", "facilities_morgan", "trust"),
+    ("rhine_demo", "13:35", "/trust", "facilities_morgan", "trust"),
 ]
 
 # Element-level captures for the full-width visuals that sit below the fold.
@@ -48,6 +50,8 @@ DETAILS = [
     ("sbu_demo", "12:20", "/", "student_alex", ".viz-frame:has(.dt-svg)", "day-timeline"),
     ("sbu_demo", "12:20", "/trust", "student_alex", ".viz-frame:has(.pw-grid)", "portability"),
     ("rhine_demo", "13:35", "/trust", "student_alex", ".viz-frame:has(.pw-grid)", "portability"),
+    ("sbu_demo", "12:20", "/facilities", "facilities_morgan", ".ops-heatmap", "heatmap"),
+    ("sbu_demo", "12:20", "/trust", "facilities_morgan", ".viz-frame:has(.vd-grid)", "verification"),
 ]
 
 VIEWPORTS = {

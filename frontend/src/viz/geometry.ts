@@ -112,6 +112,30 @@ export function routePosition(
   return { x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f }
 }
 
+/**
+ * Split `total` into proportional heights for a vertical stack.
+ *
+ * `gap` pixels are reserved between adjacent segments, so the sum of the
+ * heights plus the gaps equals `total`. Zero (or negative) values get exactly
+ * 0, and the last positive segment absorbs the rounding remainder so the
+ * stack never leaves a sliver of unused space.
+ */
+export function stackHeights(values: number[], total: number, gap = 0): number[] {
+  if (values.length === 0) return []
+  const safe = values.map(v => (v > 0 ? v : 0))
+  const sum = safe.reduce((s, v) => s + v, 0)
+  if (sum <= 0 || total <= 0) return safe.map(() => 0)
+  const usable = Math.max(0, total - gap * (safe.length - 1))
+  const scale = usable / sum
+  const out = safe.map(v => v * scale)
+  const last = safe.reduce((idx, v, i) => (v > 0 ? i : idx), -1)
+  if (last >= 0) {
+    const others = out.reduce((s, h, i) => (i === last ? s : s + h), 0)
+    out[last] = Math.max(0, usable - others)
+  }
+  return out
+}
+
 /** Ribbon path between two vertical stacks (Sankey-style). */
 export function ribbonPath(
   x1: number,

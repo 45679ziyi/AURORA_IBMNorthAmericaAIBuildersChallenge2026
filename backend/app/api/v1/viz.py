@@ -111,6 +111,45 @@ def get_day(
     return viz_service.day_view(_day(db, at))
 
 
+@router.get("/heatmap")
+def get_heatmap(
+    at: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
+    if actor.role not in ("facilities", "it", "academic_ops"):
+        raise HTTPException(status_code=403, detail={
+            "reason_code": "OPS_SCOPE_DENIED",
+            "message": "The operations heatmap is for facilities, IT and academic operations.",
+        })
+    return viz_service.heatmap(_day(db, at))
+
+
+@router.get("/why/{event_id}")
+def get_why(
+    event_id: str,
+    at: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
+    return viz_service.why_path(_day(db, at), event_id, actor)
+
+
+@router.get("/verify/{event_id}")
+def get_verify(
+    event_id: str,
+    at: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
+    if actor.role not in ("facilities", "it", "academic_ops", "faculty"):
+        raise HTTPException(status_code=403, detail={
+            "reason_code": "VERIFY_SCOPE_DENIED",
+            "message": "The verification diff is a staff quality view.",
+        })
+    return viz_service.verification_diff(_day(db, at), event_id)
+
+
 @router.get("/portability")
 def get_portability(
     db: Session = Depends(get_db),

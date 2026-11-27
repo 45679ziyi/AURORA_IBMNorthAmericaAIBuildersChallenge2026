@@ -653,18 +653,18 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-489 passed, 3 skipped, 3 warnings in 30.80s
+493 passed, 3 skipped, 3 warnings in 33.46s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
-✓ 2162 modules transformed
-dist/assets/index-BNrWJt2D.js   386.14 kB │ gzip: 113.89 kB
-✓ built in 1.40s
+✓ 2168 modules transformed
+dist/assets/index-B8RZKDzD.js   401.33 kB │ gzip: 118.53 kB
+✓ built in 1.27s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
-wrote 66 screenshots to docs/screenshots/showpiece
+wrote 78 screenshots to docs/screenshots/showpiece
 ```
 
 Axe (WCAG 2 A/AA, serious + critical) on `/`, `/trust`, `/facilities` and
@@ -695,3 +695,27 @@ process-global; one process runs one virtual clock at a time. The Event Spine
 still uses the scenario id `incident` for the demo; a canonical DB id falls
 back to it. These are listed with detail in
 `docs/SHOWPIECE_IMPLEMENTATION.md` §6.
+
+
+### Third pass: tier-B visuals, unit tests and hardening
+
+- **Operations heatmap** (`GET /viz/heatmap`): deterministic building × hour
+  temperature series, the cooling-fault cell outlined with a `!` mark, visible
+  scale and legend, focusable horizontal scroll at 390 px.
+- **Why path** (`GET /viz/why/{event}`): distinct node-link paths for the
+  incident, the Career Fair conflict and the assignment deadline; the Today
+  Then-drawer selects the path from the move kind.
+- **AI verification diff** (`GET /viz/verify/{event}`): model text against the
+  verified fact set, one rejected room with its reason, mock-provider fallback.
+  Hidden for student personas.
+- **KPI sparklines**: cumulative series for processed / decisions / handled /
+  filtered inside the Signal flow KPI strip.
+- **Per-tenant clocks**: `clock.get_now()` consults a request-scoped tenant
+  clock; `/sim/state` restores it from `SimState`, `/sim/start|advance|reset`
+  write it, `/sim/stop` clears it. The legacy global clock remains for scripts.
+- **Event Spine ids**: a real canonical id is classified by event type and gets
+  a matching incident / service-disruption / event-change spine.
+- **Quality gates**: Vitest (`npm test`) 27 tests (geometry, label map,
+  no-fixture guard); `frontend/scripts/text_sweep.py` renders 84 screen/persona
+  combinations and fails on raw machine strings; axe 0 serious/critical on
+  `/`, `/trust`, `/facilities`, `/events/incident` at 1440/390, dark/light.

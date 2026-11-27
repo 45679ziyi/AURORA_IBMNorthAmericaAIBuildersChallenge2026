@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getDemoActor, getDemoTenant } from '../api/client'
 import type {
   FlowData, MapData, SpineData, ImpactData, ReachData, PortabilityData, DayData,
+  HeatmapData, WhyData, VerifyData,
 } from './types'
 
 const BASE = '/api/v1'
@@ -38,6 +39,11 @@ export const getVizReach = (eventId: string) =>
   vizFetch<ReachData>(`/viz/reach/${encodeURIComponent(eventId)}`)
 export const getVizPortability = () => vizFetch<PortabilityData>('/viz/portability')
 export const getVizDay = () => vizFetch<DayData>('/viz/day')
+export const getVizHeatmap = () => vizFetch<HeatmapData>('/viz/heatmap')
+export const getVizWhy = (eventId: string) =>
+  vizFetch<WhyData>(`/viz/why/${encodeURIComponent(eventId)}`)
+export const getVizVerify = (eventId: string) =>
+  vizFetch<VerifyData>(`/viz/verify/${encodeURIComponent(eventId)}`)
 
 export interface VizState<T> {
   data: T | null

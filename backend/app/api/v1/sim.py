@@ -24,7 +24,7 @@ import pytz
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.core.clock import get_now, set_virtual_now
+from app.core.clock import get_now, set_virtual_now, set_tenant_virtual_now
 from app.db.session import get_db
 from app.models.models import Signal, SimState
 from app.schemas.schemas import (
@@ -34,6 +34,7 @@ from app.schemas.schemas import (
     SimStateResponse,
     SignalResponse,
 )
+from app.core.tenancy import ActorContext, resolve_actor
 from app.services.campus.scenario import (
     get_anchor_date,
     get_or_create_sim_state,
@@ -169,14 +170,23 @@ def _seed_and_apply_up_to(
 # ─── Endpoints ────────────────────────────────────────────────────────────────
 
 @router.get("/state", response_model=SimStateResponse)
-def get_sim_state(db: Session = Depends(get_db)):
-    """Return current simulator state."""
+def get_sim_state(
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
+    """Return current simulator state and restore this tenant's clock."""
     state = get_or_create_sim_state(db)
+    if state.mode == "scenario" and state.virtual_now is not None:
+        set_tenant_virtual_now(actor.tenant_id, state.virtual_now)
     return _state_to_response(state)
 
 
 @router.post("/start", response_model=SimStateResponse)
-def start_scenario(body: SimStartRequest, db: Session = Depends(get_db)):
+def start_scenario(
+    body: SimStartRequest,
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
     """
     Load scenario, seed data, set virtual clock to 07:00 campus time,
     and apply all signals up to 07:30 (the scenario start time).
@@ -195,6 +205,7 @@ def start_scenario(body: SimStartRequest, db: Session = Depends(get_db)):
     # Set virtual clock to 07:00 campus time
     virtual_start = _hhmm_to_utc(anchor, "07:00", tz)
     set_virtual_now(virtual_start)
+    set_tenant_virtual_now(actor.tenant_id, virtual_start)
 
     # Persist state
     state = get_or_create_sim_state(db)
@@ -223,7 +234,11 @@ def start_scenario(body: SimStartRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/advance", response_model=SimStateResponse)
-def advance_scenario(body: SimAdvanceRequest, db: Session = Depends(get_db)):
+def advance_scenario(
+    body: SimAdvanceRequest,
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
     """
     Advance virtual clock by minutes, to an HH:MM time, or to just after
     the next unapplied signal.
@@ -277,8 +292,9 @@ def advance_scenario(body: SimAdvanceRequest, db: Session = Depends(get_db)):
     if new_utc.tzinfo is None:
         new_utc = new_utc.replace(tzinfo=timezone.utc)
 
-    # Advance virtual clock
+    # Advance virtual clock (legacy global + this tenant's own clock)
     set_virtual_now(new_utc)
+    set_tenant_virtual_now(actor.tenant_id, new_utc)
     state.virtual_now = new_utc
     db.commit()
 
@@ -334,7 +350,10 @@ def take_over(body: dict, db: Session = Depends(get_db)):
 
 
 @router.post("/reset", response_model=SimStateResponse)
-def reset_sim(db: Session = Depends(get_db)):
+def reset_sim(
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
     """Reset scenario data to initial state and rewind clock to 07:00."""
     state = get_or_create_sim_state(db)
     if state.mode != "scenario" or state.scenario_id is None:
@@ -348,6 +367,7 @@ def reset_sim(db: Session = Depends(get_db)):
 
     virtual_start = _hhmm_to_utc(anchor, "07:00", tz)
     set_virtual_now(virtual_start)
+    set_tenant_virtual_now(actor.tenant_id, virtual_start)
     state.virtual_now = virtual_start
     state.applied_signal_ids = "[]"
     state.executed_step_ids = "[]"
@@ -365,9 +385,13 @@ def reset_sim(db: Session = Depends(get_db)):
 
 
 @router.post("/stop")
-def stop_scenario(db: Session = Depends(get_db)):
-    """Return to real mode, clear virtual clock."""
+def stop_scenario(
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
+    """Return to real mode and clear this tenant's virtual clock."""
     set_virtual_now(None)
+    set_tenant_virtual_now(actor.tenant_id, None)
     state = get_or_create_sim_state(db)
     state.mode = "real"
     state.scenario_id = None

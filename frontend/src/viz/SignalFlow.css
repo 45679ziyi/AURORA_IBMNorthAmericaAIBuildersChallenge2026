@@ -273,7 +273,12 @@
 .sf-mobile-handled { border-left-color: var(--dawn); }
 .sf-mobile-filtered { border-left-color: var(--ink-muted); }
 
-.sf-kpi-item { display: flex; flex-direction: column; gap: 2px; }
+.sf-kpi-item {
+  --sf-kpi-color: var(--dawn);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .sf-kpi-label {
   font-size: .68rem;
@@ -290,6 +295,31 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+/* Value and sparkline share a row, so the strip keeps its height. */
+.sf-kpi-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.sf-kpi-spark {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 22px;
+  overflow: visible;
+  color: var(--sf-kpi-color);
+}
+.sf-kpi-spark-area { fill: currentColor; opacity: .1; }
+.sf-kpi-spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sf-kpi-spark-dot { fill: currentColor; }
+
 .sf-kpi-track {
   height: 5px;
   margin-top: 3px;
@@ -302,15 +332,21 @@
   height: 100%;
   width: calc(var(--sf-frac, 0) * 100%);
   border-radius: inherit;
-  background: var(--dawn);
+  background: var(--sf-kpi-color);
   transition: width .4s ease;
 }
-.sf-kpi-item--processed .sf-kpi-fill {
-  background: color-mix(in srgb, var(--dawn) 70%, var(--violet));
+.sf-kpi-item--processed { --sf-kpi-color: color-mix(in srgb, var(--dawn) 70%, var(--violet)); }
+.sf-kpi-item--decision  { --sf-kpi-color: var(--violet); }
+.sf-kpi-item--handled   { --sf-kpi-color: var(--dawn); }
+.sf-kpi-item--filtered  { --sf-kpi-color: var(--ink-muted); }
+
+/* Says what the sparkline measures without repeating the KPI names. */
+.sf-kpi-caption {
+  margin: var(--sp-2) 0 0;
+  font-size: .66rem;
+  letter-spacing: .04em;
+  color: var(--ink-muted);
 }
-.sf-kpi-item--decision .sf-kpi-fill { background: var(--violet); }
-.sf-kpi-item--handled  .sf-kpi-fill { background: var(--dawn); }
-.sf-kpi-item--filtered .sf-kpi-fill { background: var(--ink-muted); }
 
 /* ── Legend colors ──────────────────────────────────────────────────────── */
 .sf-legend .sf-c-decision { color: var(--violet); }
@@ -324,6 +360,10 @@
   .sf-ring--inner { animation: none; }
   .sf-link,
   .sf-kpi-fill { transition: none; }
+  /* Sparklines are drawn statically at every motion setting. */
+  .sf-kpi-spark-line,
+  .sf-kpi-spark-dot,
+  .sf-kpi-spark-area { animation: none; transition: none; }
 }
 
 /* Phone layout must win over the base rules above (same specificity, later). */

@@ -242,7 +242,7 @@ export function EventSpineViz({ eventId, className }: EventSpineVizProps) {
     <VizFrame
       className={`spine-viz${className ? ` ${className}` : ''}`}
       title="Event spine"
-      tag="one event · five lanes"
+      tag={`one event · ${data?.lanes.length ?? 5} lanes`}
       description={data
         ? `${displayTitle(data.title)} · ${visible.length} of ${data.nodes.length} steps shown at ${nowLabel}`
         : undefined}

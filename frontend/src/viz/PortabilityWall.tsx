@@ -69,7 +69,7 @@ export function PortabilityWall() {
                 className={`pw-card${active ? ' pw-card-active' : ''}`}
                 onClick={() => choose(t.id)}
                 aria-pressed={active}
-                aria-label={`${t.short_name}, local time ${t.local_time}, ${t.clock} clock, ${t.term_system}. ${active ? 'Current tenant.' : 'Switch to this tenant.'}`}
+                title={active ? 'Current tenant' : `Switch to ${t.short_name}`}
               >
                 <span className="pw-card-head">
                   <span className="pw-name">{t.short_name}</span>

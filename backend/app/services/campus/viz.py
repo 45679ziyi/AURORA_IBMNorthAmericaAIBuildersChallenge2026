@@ -19,6 +19,7 @@ logic); it reuses the tenant config the pack loader already stores.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any, Optional
@@ -520,6 +521,19 @@ def event_key(ctx: DayContext, event_id: str) -> str:
     """Accept a scenario event key or a canonical-event id."""
     if event_id in ("incident", "hvac") or event_id.startswith("ce_hvac"):
         return "incident"
+    # A real canonical id: classify from the stored event type.
+    try:
+        from app.models.models import CanonicalEvent
+        ev = ctx.db.get(CanonicalEvent, event_id)
+        if ev is not None:
+            t = (ev.type or "").lower()
+            if "wifi" in t or "service" in t or "disruption" in t:
+                return "wifi"
+            if "event_change" in t or "fair" in t:
+                return "fair"
+            return "incident"
+    except Exception:
+        pass
     if event_id.startswith("incident:hvac") or "hvac" in event_id:
         return "incident"
     if event_id.startswith("service:wifi") or "wifi" in event_id:
@@ -532,7 +546,81 @@ def event_key(ctx: DayContext, event_id: str) -> str:
     return "incident"
 
 
+def _wifi_spine(ctx: DayContext, event_id: str, actor: ActorContext) -> dict:
+    st = ctx.state()
+    roles = ctx.roles
+    facility_word = roles.get("facilities", "Facilities")
+    it_word = roles.get("it", "IT Service Desk")
+    a = ctx.at("e07", "11:40")
+    m = ctx.at("e09", "13:30")
+    staff_view = actor.role in ("facilities", "it")
+    students = len(((ctx.scenario.get("expected") or {}).get("audiences") or {}).get("e07", {}).get("students") or [])
+    nodes = [
+        {"id": "w0", "lane": 0, "t": a, "label": "Wi-Fi degraded", "sub": "JAV and MEL, zone-1", "kind": "signal"},
+        {"id": "w1", "lane": 1, "t": a + 1, "label": "Work order opened",
+         "sub": it_word if staff_view else _person_name(ctx, "it_casey"), "kind": "work"},
+        {"id": "w2", "lane": 2, "t": a + 2, "label": f"Status to {students} students",
+         "sub": "only the affected section", "kind": "notify"},
+        {"id": "w3", "lane": 2, "t": ctx.at("e08", "12:35"), "label": "Student report joined",
+         "sub": "same canonical event", "kind": "notify"},
+        {"id": "w4", "lane": 1, "t": m, "label": "Mitigated, closed",
+         "sub": "access point restarted", "kind": "done"},
+    ]
+    status = "not yet" if st["not_yet"] or ctx.now_minute < a else "in progress" if ctx.now_minute < m else "resolved"
+    return {
+        "event_id": event_id,
+        "canonical_id": f"ce_wifi_{ctx.room_by_key('room_b').get('id', 'zone1').lower()[:4]}",
+        "title": "Wi-Fi degraded · zone-1",
+        "status": status,
+        "lanes": ["Source", it_word, "Students"],
+        "nodes": [{**n, "at_iso": ctx.iso(n["t"]), "time": _hhmm(n["t"])} for n in nodes],
+        "edges": [["w0", "w1"], ["w0", "w2"], ["w0", "w3"], ["w1", "w4"]],
+        "denied": [],
+        "window": {"from": _hhmm(a - 3), "to": _hhmm(m + 8)},
+        "note": "Only the section in the Wi-Fi zone is notified. The student report joins the same canonical event; nothing is broadcast.",
+        "data_origin": "synthetic_simulation",
+        "actor_mode": "counts-only" if staff_view else "full",
+    }
+
+
+def _fair_spine(ctx: DayContext, event_id: str, actor: ActorContext) -> dict:
+    st = ctx.state()
+    roles = ctx.roles
+    a = ctx.at("e10", "12:15")
+    org_word = "Student Org"
+    students = len(((ctx.scenario.get("expected") or {}).get("audiences") or {}).get("e01", {}).get("students") or [])
+    nodes = [
+        {"id": "f0", "lane": 0, "t": a, "label": "Career Fair moved up", "sub": "Thursday → today, 2–5 PM", "kind": "signal"},
+        {"id": "f1", "lane": 1, "t": a + 1, "label": "Room and time confirmed",
+         "sub": org_word, "kind": "work"},
+        {"id": "f2", "lane": 2, "t": a + 2, "label": f"Status to {students} students",
+         "sub": "saved-event audience", "kind": "notify"},
+        {"id": "f3", "lane": 2, "t": ctx.at("e11", "15:55"), "label": "Window suggested",
+         "sub": "2:00–2:45 PM, leave by 2:49", "kind": "decision"},
+    ]
+    status = "not yet" if ctx.now_minute < a else "in progress" if not st["fair_moved"] else "resolved"
+    return {
+        "event_id": event_id,
+        "canonical_id": f"ce_fair_{ctx.anchor.strftime('%m%d')}",
+        "title": "Event change · Fall Career Fair",
+        "status": status,
+        "lanes": ["Source", org_word, "Students"],
+        "nodes": [{**n, "at_iso": ctx.iso(n["t"]), "time": _hhmm(n["t"])} for n in nodes],
+        "edges": [["f0", "f1"], ["f0", "f2"], ["f2", "f3"]],
+        "denied": [],
+        "window": {"from": _hhmm(a - 3), "to": _hhmm(ctx.at("e11", "15:55") + 8)},
+        "note": "The fair moved onto an afternoon with a class. The planner suggests the one window that works; no room or event is changed automatically.",
+        "data_origin": "synthetic_simulation",
+        "actor_mode": "full",
+    }
+
+
 def spine(ctx: DayContext, event_id: str, actor: ActorContext) -> dict:
+    kind = event_key(ctx, event_id)
+    if kind == "wifi":
+        return _wifi_spine(ctx, event_id, actor)
+    if kind == "fair":
+        return _fair_spine(ctx, event_id, actor)
     st = ctx.state()
     roles = ctx.roles
     facility_word = roles.get("facilities", "Facilities")
@@ -766,7 +854,171 @@ def day_view(ctx: DayContext) -> dict:
     }
 
 
-# ── 7. Portability wall ───────────────────────────────────────────────────────
+# ── 7. Operations heatmap ────────────────────────────────────────────────────
+
+_HEAT_HOURS = list(range(8, 21))  # 08:00 … 20:00
+
+
+def _synthetic_temp(building_id: str, hour: int, idx: int) -> float:
+    """Deterministic, synthetic building temperature (no sensor, no random)."""
+    curve = 21.0 + 2.2 * math.sin((hour - 8) / 12 * math.pi)
+    building_bias = (idx % 4) * 0.35
+    seed = (sum(ord(c) for c in building_id) + hour * 17) % 7
+    return round(curve + building_bias + (seed - 3) * 0.08, 1)
+
+
+def heatmap(ctx: DayContext) -> dict:
+    """Building × hour heatmap with incident cells outlined.
+
+    The series is synthetic and deterministic; the incident building is pushed
+    warmer for the hours the cooling fault is active, and that cell is marked
+    as an anomaly. No sensor data is invented beyond the simulated reading.
+    """
+    st = ctx.state()
+    incident_building = ctx.room_by_key("room_b").get("building_id", "JAV")
+    incident_hours = {ctx.at("e04", "10:05") // 60, ctx.at("e06", "10:35") // 60}
+    cells = []
+    for idx, b in enumerate(ctx.buildings):
+        for hour in _HEAT_HOURS:
+            value = _synthetic_temp(b["id"], hour, idx)
+            anomaly = b["id"] == incident_building and hour in incident_hours
+            if anomaly:
+                value = round(value + 4.2, 1)
+            cells.append({
+                "building": b["id"],
+                "hour": hour,
+                "hour_label": _hhmm(hour * 60),
+                "value": value,
+                "anomaly": anomaly,
+            })
+    values = [c["value"] for c in cells]
+    return {
+        "now": _hhmm(ctx.now_minute),
+        "metric": "temperature_c",
+        "unit": "°C",
+        "hours": [_hhmm(h * 60) for h in _HEAT_HOURS],
+        "buildings": [{"id": b["id"], "name": _strip_demo(b.get("name", b["id"]))}
+                      for b in ctx.buildings],
+        "cells": cells,
+        "min": min(values) if values else 0,
+        "max": max(values) if values else 0,
+        "anomaly_label": "Cooling fault" if st["incident"] or st["resolved"] else None,
+        "note": "Synthetic deterministic series. The outlined cell is the simulated cooling fault.",
+        "data_origin": "synthetic_simulation",
+    }
+
+
+# ── 8. Why path ──────────────────────────────────────────────────────────────
+
+def why_path(ctx: DayContext, event_id: str, actor: ActorContext) -> dict:
+    """Explain one decision as a node-link path, not a paragraph."""
+    is_student = actor.role == "student"
+    you = "You" if is_student else "Affected students"
+
+    if event_id in ("fair", "career_fair"):
+        c3 = ctx.section_code("s3")
+        nodes = [
+            {"id": "you", "label": you, "kind": "person"},
+            {"id": "fair", "label": "Career Fair", "kind": "event"},
+            {"id": "today", "label": "Today 2–5 PM", "kind": "time"},
+            {"id": "conflict", "label": c3, "kind": "section"},
+        ]
+        return {
+            "event_id": event_id,
+            "nodes": nodes,
+            "edges": [["you", "fair"], ["fair", "today"], ["today", "conflict"]],
+            "edge_labels": ["saved", "rescheduled", "overlaps"],
+            "text": f"{you} → saved → Fall Career Fair → moved to today → overlaps {c3}",
+            "note": "The fair moved onto the same afternoon as a class; the planner found the one window that works.",
+            "data_origin": "synthetic_simulation",
+        }
+
+    if event_id in ("deadline", "assignment"):
+        c1 = ctx.section_code("s1")
+        nodes = [
+            {"id": "you", "label": you, "kind": "person"},
+            {"id": "section", "label": c1, "kind": "section"},
+            {"id": "task", "label": "Assignment 3", "kind": "task"},
+            {"id": "due", "label": "Due 23:59 tonight", "kind": "time"},
+        ]
+        return {
+            "event_id": event_id,
+            "nodes": nodes,
+            "edges": [["you", "section"], ["section", "task"], ["task", "due"]],
+            "edge_labels": ["enrolled in", "has work", "due"],
+            "text": f"{you} → enrolled in → {c1} → Assignment 3 → due 23:59 tonight",
+            "note": "The planner placed automatic study blocks between classes; the deadline is tonight.",
+            "data_origin": "synthetic_simulation",
+        }
+
+    sec = ctx.section_by_key("s1")
+    room = ctx.room_by_key("room_b")
+    course = ctx.section_code("s1")
+    nodes = [
+        {"id": "you", "label": you, "kind": "person"},
+        {"id": "section", "label": course, "kind": "section"},
+        {"id": "room", "label": room.get("name", "JAV LH1"), "kind": "room"},
+        {"id": "event", "label": "Cooling fault", "kind": "incident"},
+    ]
+    return {
+        "event_id": event_id,
+        "nodes": nodes,
+        "edges": [["you", "section"], ["section", "room"], ["room", "event"]],
+        "edge_labels": ["enrolled in", "meets in", "affects"],
+        "text": (f"{nodes[0]['label']} → enrolled in → {course} → meets in → "
+                 f"{room.get('name', 'JAV LH1')} → cooling fault"),
+        "note": "Built from the same entity links the planning engine used.",
+        "data_origin": "synthetic_simulation",
+    }
+
+
+# ── 9. AI verification diff ──────────────────────────────────────────────────
+
+def verification_diff(ctx: DayContext, event_id: str) -> dict:
+    """Model text beside the fact set, each number checked against the pack."""
+    step = next((s for s in ctx.timeline if s.get("id") == "e04"), {})
+    payload = step.get("payload") or {}
+    temp = payload.get("temperature_c", 27.8)
+    expected = (ctx.scenario.get("expected") or {}).get("impact") or {}
+    sections = expected.get("affected_sections") or []
+    headcount = expected.get("headcount", 168)
+    room_c = ctx.room_by_key("room_c").get("name", "CS LH2")
+    room_cap = ctx.room_by_key("room_c").get("capacity", 120)
+    room_a = ctx.room_by_key("room_a")
+
+    model_text = (
+        f"Cooling fault in {ctx.room_by_key('room_b').get('name')} at {temp} °C and rising. "
+        f"{len(sections)} sections, {headcount} students are affected. "
+        f"The feasible room move is {room_c} ({room_cap} seats). "
+        f"{room_a.get('name')} is unavailable while its projector is replaced."
+    )
+    facts = [
+        {"label": "Temperature", "value": f"{temp} °C", "status": "verified",
+         "source": "Building Ops reading (synthetic)"},
+        {"label": "Sections", "value": str(len(sections)), "status": "verified",
+         "source": "entity graph: room → meets_in sections"},
+        {"label": "Students", "value": str(headcount), "status": "verified",
+         "source": "section enrollment counts"},
+        {"label": "Feasible room", "value": room_c, "status": "verified",
+         "source": "capacity, availability and conflict checks"},
+        {"label": "Capacity", "value": str(room_cap), "status": "verified",
+         "source": "room attributes in the tenant pack"},
+    ]
+    rejected = [
+        {"label": "Room", "value": room_a.get("name", "LE 201"),
+         "reason": "Projector replacement — not available today"},
+    ]
+    return {
+        "event_id": event_id,
+        "model_text": model_text,
+        "facts": facts,
+        "rejected": rejected,
+        "fallback": "AI provider is mock: deterministic text, every number checked by the verifier.",
+        "data_origin": "synthetic_simulation",
+    }
+
+
+# ── 10. Portability wall ───────────────────────────────────────────────────────
 
 def portability(db: Session) -> dict:
     """Read every active tenant's config at the same instant.

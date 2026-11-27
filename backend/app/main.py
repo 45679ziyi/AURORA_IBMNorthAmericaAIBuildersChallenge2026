@@ -97,7 +97,12 @@ class TenantMiddleware(BaseHTTPMiddleware):
 
             app.dependency_overrides[get_db] = _tenant_get_db
 
+        from app.core.clock import set_current_tenant
+        set_current_tenant(tenant_id)
+
         response = await call_next(request)
+
+        set_current_tenant(None)
 
         # Only clean up the override we installed.
         if not already_overridden and db_path:

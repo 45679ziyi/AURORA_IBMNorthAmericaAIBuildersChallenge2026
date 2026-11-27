@@ -4,7 +4,9 @@ import { LoadingState } from '../../components/states/LoadingState'
 import { ErrorState } from '../../components/states/ErrorState'
 import '../../components/states/states.css'
 import { PortabilityWall } from '../../viz/PortabilityWall'
+import { VerificationDiff } from '../../viz/VerificationDiff'
 import { EvalBars } from './EvalBars'
+import { useIdentity } from '../../hooks/useIdentity'
 import './TrustQualityScreen.css'
 
 type SuiteStatus = 'pass' | 'warn' | 'fail' | 'not_run'
@@ -119,6 +121,8 @@ function parseSuites(data: TrustQuality): SuiteRow[] {
 }
 
 export default function TrustQualityScreen() {
+  const { me } = useIdentity()
+  const canVerify = ['facilities', 'it', 'academic_ops', 'faculty'].includes(me?.role ?? '')
   const [data, setData] = useState<TrustQuality | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -161,6 +165,8 @@ export default function TrustQualityScreen() {
       </div>
 
       <EvalBars data={data} />
+
+      {canVerify && <VerificationDiff eventId="incident" />}
 
       <table className="tq-table">
         <thead>

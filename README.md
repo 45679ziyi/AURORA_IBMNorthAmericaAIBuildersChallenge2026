@@ -27,8 +27,10 @@ AURORA connects the signals. One event, many roles, one coherent picture.
 | ![Campus map](docs/screenshots/showpiece/sbu_demo_1220_facilities_desktop_dark.png) | ![Rhine at 13:35](docs/screenshots/showpiece/rhine_demo_1335_today_desktop_dark.png) |
 | **A student's day** | **Portability wall** |
 | ![A student's day](docs/screenshots/showpiece/sbu_demo_1220_day-timeline_desktop_dark.png) | ![Portability wall](docs/screenshots/showpiece/sbu_demo_1220_portability_desktop_dark.png) |
+| **Operations heatmap** | **AI verification diff** |
+| ![Operations heatmap](docs/screenshots/showpiece/sbu_demo_1220_heatmap_desktop_dark.png) | ![AI verification](docs/screenshots/showpiece/sbu_demo_1220_verification_desktop_dark.png) |
 
-*All screenshots are captured from the real app with `frontend/scripts/visual_shots.py` (66 images: 60 scene/viewport/theme shots + 6 element details into `docs/screenshots/showpiece/`).*
+*All screenshots are captured from the real app with `frontend/scripts/visual_shots.py` (78 images: 68 scene/viewport/theme shots + 10 element details into `docs/screenshots/showpiece/`).*
 
 ---
 
@@ -49,7 +51,11 @@ fixture, and each carries a visible `SIMULATION` label.
 | 7 | **Portability wall** — four universities at the same instant, each with its own clock, term, credit unit and campus shape | Trust & Quality | `GET /viz/portability` |
 
 A **Measured quality** panel on Trust & Quality draws every evaluation suite as
-a bar against its threshold (with "not run" kept honest).
+a bar against its threshold (with "not run" kept honest), beside an **AI
+verification diff** (model text vs. accepted/rejected facts). Facilities adds an
+**operations heatmap** (building × hour, anomaly outlined), and every decision's
+Why drawer opens with a **node-link path** instead of a paragraph. The KPI strip
+in Signal flow carries real cumulative sparklines.
 
 The projections are authorization-aware: Facilities and IT see role labels and
 counts, never person names; any count below the tenant's `min_cell_size`
@@ -226,7 +232,7 @@ and entity-graph room updates — not a seed script.
 
 | Command | Purpose |
 |---|---|
-| `cd backend && pytest -v` | All 489 tests (3 skipped) |
+| `cd backend && pytest -v` | All 493 tests (3 skipped) |
 | `cd backend && python -m evals.run --all` | Regenerate eval report |
 | `cd frontend && npm run type-check` | TypeScript: 0 errors |
 | `cd frontend && npm run build` | Production build |

@@ -217,3 +217,71 @@ def test_day_view_classes_blocks_and_conflict(session):
     assert day["window"] is not None
     assert day["conflict"] is not None
     assert day["deadline"]["time"] == "23:59"
+
+
+def test_heatmap_marks_the_incident_cell(session):
+    _seed_tenant(session, "sbu_demo")
+    ctx = viz_service.load_day(session, at="10:20")
+    heat = viz_service.heatmap(ctx)
+    assert len(heat["cells"]) == len(heat["buildings"]) * len(heat["hours"])
+    anomalies = [c for c in heat["cells"] if c["anomaly"]]
+    assert anomalies, "the incident building/hour must be outlined"
+    assert all(c["building"] == "JAV" for c in anomalies)
+    assert heat["anomaly_label"] == "Cooling fault"
+
+
+def test_why_path_and_verification_diff(session):
+    _seed_tenant(session, "sbu_demo")
+    ctx = viz_service.load_day(session, at="10:40")
+    from app.core.tenancy import ActorContext as AC
+    why = viz_service.why_path(ctx, "incident", AC("student_alex", "student", "sbu_demo"))
+    labels = [n["label"] for n in why["nodes"]]
+    assert labels == ["You", "CSE 214", "JAV LH1", "Cooling fault"]
+    assert len(why["edges"]) == 3
+
+    diff = viz_service.verification_diff(ctx, "incident")
+    assert "27.8 °C" in diff["model_text"]
+    assert all(f["status"] == "verified" for f in diff["facts"])
+    assert diff["rejected"][0]["value"] == "LE 201"
+    assert "mock" in diff["fallback"]
+
+
+def test_tenant_clocks_are_isolated():
+    from app.core.clock import (
+        get_now, set_current_tenant, set_tenant_virtual_now, set_virtual_now,
+    )
+    from datetime import datetime, timezone
+
+    a = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+    b = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
+    set_virtual_now(None)
+    set_tenant_virtual_now("sbu_demo", a)
+    set_tenant_virtual_now("rhine_demo", b)
+    try:
+        set_current_tenant("sbu_demo")
+        assert get_now() == a
+        set_current_tenant("rhine_demo")
+        assert get_now() == b
+        set_current_tenant("pacific_demo")
+        # No clock for this tenant → falls back to the real clock, never A/B.
+        assert get_now() not in (a, b)
+    finally:
+        set_current_tenant(None)
+        set_tenant_virtual_now("sbu_demo", None)
+        set_tenant_virtual_now("rhine_demo", None)
+
+
+def test_spine_classifies_a_real_canonical_event(session):
+    _seed_tenant(session, "sbu_demo")
+    from app.models.models import CanonicalEvent
+    session.add(CanonicalEvent(
+        id="ce_test_wifi", tenant_id="sbu_demo", type="service_disruption",
+        status="open", idempotency_key="viz-test-wifi", source_record_id="e07",
+    ))
+    session.commit()
+    from app.core.tenancy import ActorContext as AC
+    ctx = viz_service.load_day(session, at="13:40")
+    wifi = viz_service.spine(ctx, "ce_test_wifi", AC("facilities_morgan", "facilities", "sbu_demo"))
+    assert wifi["title"].startswith("Wi-Fi degraded")
+    assert len(wifi["lanes"]) == 3
+    assert wifi["status"] == "resolved"

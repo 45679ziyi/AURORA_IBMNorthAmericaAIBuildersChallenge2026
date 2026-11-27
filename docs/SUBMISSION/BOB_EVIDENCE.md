@@ -230,11 +230,11 @@ commands and honest gap list are in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 **What was verified in that session:**
 ```
-pytest -q                       489 passed, 3 skipped
+pytest -q                       493 passed, 3 skipped
 npm run type-check              0 errors
 npm run build                   ✓ built, 385.92 kB JS
 axe (1440 + 390, dark + light)  0 serious/critical on /, /facilities, /events/incident
-visual_shots.py --all-themes    66 screenshots
+visual_shots.py --all-themes    78 screenshots
 ```
 
 **What was not verified:** the tier-B visuals (student day timeline,

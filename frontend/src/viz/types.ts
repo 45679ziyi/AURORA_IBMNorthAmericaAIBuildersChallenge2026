@@ -172,3 +172,57 @@ export interface PortabilityData {
   tenants: PortabilityTenant[]
   data_origin: string
 }
+
+export interface HeatmapCell {
+  building: string
+  hour: number
+  hour_label: string
+  value: number
+  anomaly: boolean
+}
+
+export interface HeatmapData {
+  now: string
+  metric: string
+  unit: string
+  hours: string[]
+  buildings: { id: string; name: string }[]
+  cells: HeatmapCell[]
+  min: number
+  max: number
+  anomaly_label: string | null
+  note: string
+  data_origin: string
+}
+
+export interface WhyNode {
+  id: string
+  label: string
+  kind: string
+}
+
+export interface WhyData {
+  event_id: string
+  nodes: WhyNode[]
+  edges: [string, string][]
+  edge_labels: string[]
+  text: string
+  note: string
+  data_origin: string
+}
+
+export interface VerifyFact {
+  label: string
+  value: string
+  status: 'verified' | 'rejected'
+  source: string
+}
+
+export interface VerifyData {
+  event_id: string
+  model_text: string
+  facts: VerifyFact[]
+  rejected: { label: string; value: string; reason: string }[]
+  fallback: string
+  data_origin: string
+}
