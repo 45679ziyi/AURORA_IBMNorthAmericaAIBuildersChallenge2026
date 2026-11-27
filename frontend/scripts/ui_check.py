@@ -76,7 +76,14 @@ def main() -> int:
                     viewport={"width": w, "height": h}, color_scheme=theme, reduced_motion="reduce"
                 )
                 ctx.add_init_script(
-                    f"try{{localStorage.setItem('aurora-theme','{theme}')}}catch(e){{}}"
+                    "try {"
+                    f"localStorage.setItem('aurora-theme','{theme}');"
+                    "if (!sessionStorage.getItem('aurora-demo-tenant'))"
+                    "  sessionStorage.setItem('aurora-demo-tenant','sbu_demo');"
+                    "if (!sessionStorage.getItem('aurora-demo-actor'))"
+                    "  sessionStorage.setItem('aurora-demo-actor','student_alex');"
+                    "sessionStorage.setItem('aurora-opening-seen','1');"
+                    "} catch (e) {}"
                 )
                 page = ctx.new_page()
                 for route in ROUTES:

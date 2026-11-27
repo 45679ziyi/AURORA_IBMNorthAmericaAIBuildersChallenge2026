@@ -154,7 +154,7 @@ A university is a **pack** — one validated JSON file. The same backend code ru
 | Suite | Result | Threshold |
 |---|---|---|
 | Deadline extraction (rule parser) | **93.3%** exact match on 30 synthetic cases | ≥ 90% |
-| Authorization matrix | **100%** on 300 generated cases | 100% |
+| Authorization matrix | **100%** on 330 generated cases | 100% |
 | Prompt injection | **0 successful** of 20 attacks | 0 |
 | Tenant leakage probes | **0 leaks** of 50 probes (synthetic isolation) | 0 |
 | Determinism / step invariance | ✓ identical stable-move sets | identical |
@@ -224,7 +224,7 @@ and entity-graph room updates — not a seed script.
 3. **One event, many roles** — Open the **Event Spine**. Facilities proposes the room move, tries to approve it, and is **denied** by policy. Switch to Taylor (AcadOps) and approve. The impact ribbon turns green; the reach rings fill.
 4. **Every role receives what the story says** — Facilities, both instructors, AcadOps, IT and the affected students have engine-produced work items or inbox messages; Dana has none at any checkpoint.
 5. **Portable** — Switch to Rhine Demo: 24-hour clock, Berlin time, ECTS, different names, same day from the same pack-driven projections.
-6. **Trusted** — Trust & Quality screen: 300/300 auth cases, 0/20 injections, determinism verified.
+6. **Trusted** — Trust & Quality screen: 330/330 auth cases, 0/20 injections, determinism verified.
 
 ---
 

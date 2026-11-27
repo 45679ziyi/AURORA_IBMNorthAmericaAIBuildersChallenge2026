@@ -61,7 +61,7 @@ Presenter keys (desktop): `Space` play/pause, `→` next signal, `1` 10:05 incid
 
 **Action:** **Trust & Quality**.
 
-**Say:** "Authorization: 300 of 300 cases. Prompt injection: 0 of 20. Tenant leakage: 0 of 50. Determinism: identical move sets. No send action exists anywhere in the code — a test asserts it."
+**Say:** "Authorization: 330 of 330 cases. Prompt injection: 0 of 20. Tenant leakage: 0 of 50. Determinism: identical move sets. No send action exists anywhere in the code — a test asserts it."
 
 ## 2:55–3:00 | Close
 

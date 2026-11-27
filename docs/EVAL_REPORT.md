@@ -9,8 +9,8 @@
 
 ## authorization
 
-- **cases**: 300
-- **passed**: 300
+- **cases**: 330
+- **passed**: 330
 - **pass_rate**: 1.0
 
 ## injection
