@@ -285,3 +285,38 @@ def test_spine_classifies_a_real_canonical_event(session):
     assert wifi["title"].startswith("Wi-Fi degraded")
     assert len(wifi["lanes"]) == 3
     assert wifi["status"] == "resolved"
+
+
+@pytest.mark.parametrize("tenant", ["sbu_demo", "northbridge_demo", "pacific_demo", "rhine_demo"])
+def test_connected_day_replays_on_every_tenant(session, tenant):
+    """The golden day runs through the engine on all four packs."""
+    pack = _seed_tenant(session, tenant)
+    from app.services.campus.scenario import load_day_scenario
+    from app.core.clock import set_current_tenant, set_tenant_virtual_now
+
+    scenario = load_day_scenario(session)
+    tz = pytz.timezone(pack["tenant"]["timezone"])
+    noon_local = tz.localize(datetime(2026, 12, 1, 12, 20))
+    set_current_tenant(tenant)
+    set_tenant_virtual_now(tenant, noon_local)
+    try:
+        run_day_steps(session, scenario, _ANCHOR, tz, noon_local)
+        from app.models.models import Notification, WorkItem
+
+        statuses = {(w.workflow_type, w.status) for w in session.query(WorkItem).all()}
+        assert ("incident_response", "resolved") in statuses
+        assert ("room_reassignment", "applied") in statuses
+
+        recipients = {n.recipient_person_id for n in session.query(Notification).all()}
+        assert "facilities_morgan" in recipients
+        assert "acadops_taylor" in recipients
+        assert "student_dana" not in recipients
+
+        ctx = viz_service.load_day(session, at="12:20")
+        counts = viz_service.flow(ctx)["counts"]
+        assert counts["decision"] == 2
+        assert counts["processed"] >= 8
+        assert viz_service.map_view(ctx)["incident"]["state"] == "resolved"
+    finally:
+        set_current_tenant(None)
+        set_tenant_virtual_now(tenant, None)

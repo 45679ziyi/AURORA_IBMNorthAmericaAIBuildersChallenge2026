@@ -653,7 +653,7 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-493 passed, 3 skipped, 3 warnings in 33.46s
+497 passed, 3 skipped, 3 warnings in 24.92s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors

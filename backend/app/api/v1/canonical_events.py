@@ -72,6 +72,8 @@ class ReachResponse(BaseModel):
     canonical_event_id: str
     audience_counts: dict[str, int]
     audience_ids: Optional[dict[str, list[str]]] = None  # for authorized roles
+    acknowledged_counts: dict[str, int] = {}
+    acknowledged_fraction: dict[str, float] = {}
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -273,12 +275,15 @@ def get_event_reach(
     )
 
     audience_counts: dict[str, int] = {}
+    ack_counts: dict[str, int] = {}
     ids_by_role: dict[str, list[str]] = {}
 
     for n in notifs:
         person = db.get(Person, n.recipient_person_id)
         role = person.role if person else "unknown"
         audience_counts[role] = audience_counts.get(role, 0) + 1
+        if n.state == "acknowledged":
+            ack_counts[role] = ack_counts.get(role, 0) + 1
         if actor.role in ("academic_ops", "facilities", "it"):
             ids_by_role.setdefault(role, []).append(n.recipient_person_id)
 
@@ -301,8 +306,14 @@ def get_event_reach(
     ))
     db.commit()
 
+    fractions = {
+        role: round(ack_counts.get(role, 0) / total, 3)
+        for role, total in audience_counts.items() if total
+    }
     return ReachResponse(
         canonical_event_id=event_id,
         audience_counts=audience_counts,
         audience_ids=ids_by_role if actor.role in ("academic_ops", "facilities", "it") else None,
+        acknowledged_counts=ack_counts,
+        acknowledged_fraction=fractions,
     )

@@ -84,6 +84,14 @@ CE_WIFI         = "ce-wifi-mel-20261111"
 
 # ─────────────────────────────────────────────────────────────────────────────
 def seed_all() -> None:
+    print("=" * 78)
+    print("WARNING: seed_video_demo.py PRE-WRITES demo rows (moves, notifications,")
+    print("work items and canonical events) directly into the tables. It is a")
+    print("recording shortcut ONLY; it is not the engine path.")
+    print("Use POST /sim/start {\"scenario_id\":\"connected_campus_day\"} (or the")
+    print("header's Start the day button) to produce the same story through the")
+    print("real workflows.")
+    print("=" * 78)
     init_db()
 
     # Legacy DB (student side)
