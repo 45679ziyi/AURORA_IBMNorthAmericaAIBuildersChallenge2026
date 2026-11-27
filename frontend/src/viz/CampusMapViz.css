@@ -1,0 +1,404 @@
+/*
+ * CampusMapViz — the campus map visual.
+ * Colors come from the First Light tokens only (never a literal hex here);
+ * tints are built with color-mix(in srgb, var(--token) N%, var(--panel)).
+ */
+
+.cm-map { display: block; }
+.cm-map > svg { display: block; width: 100%; height: auto; }
+
+/* ── Canvas texture ───────────────────────────────────────────────────────── */
+
+.cm-dot { fill: var(--line); }
+.cm-bg { fill: none; }
+
+/* Padded convex hull: low-opacity fill + a very thick rounded stroke. */
+.cm-footprint {
+  fill: color-mix(in srgb, var(--dawn) 7%, var(--panel));
+  fill-opacity: .8;
+  stroke: color-mix(in srgb, var(--dawn) 28%, var(--panel));
+  stroke-opacity: .45;
+  stroke-width: 88;
+  stroke-linejoin: round;
+}
+
+/* ── Rain ─────────────────────────────────────────────────────────────────── */
+
+.cm-rain-stripe {
+  stroke: color-mix(in srgb, var(--ink-muted) 55%, transparent);
+  stroke-width: 1.4;
+}
+.cm-rain { opacity: .55; }
+.cm-rain-note {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Wi-Fi zone ───────────────────────────────────────────────────────────── */
+
+.cm-wz-a { stop-color: var(--amber); stop-opacity: .32; }
+.cm-wz-b { stop-color: var(--amber); stop-opacity: .02; }
+.cm-wifi-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--amber) 70%, transparent);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 6;
+}
+.cm-wifi-label {
+  fill: color-mix(in srgb, var(--amber) 82%, var(--ink));
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* ── Walking edges ────────────────────────────────────────────────────────── */
+
+.cm-edge {
+  stroke: color-mix(in srgb, var(--ink-muted) 40%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.cm-edge--covered {
+  stroke: color-mix(in srgb, var(--dawn) 65%, transparent);
+  stroke-width: 2.2;
+  stroke-dasharray: 3 7;
+}
+.cm-edge-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+}
+
+/* ── Room move ────────────────────────────────────────────────────────────── */
+
+.cm-move-path {
+  fill: none;
+  stroke: var(--dawn);
+  stroke-width: 2.2;
+  stroke-dasharray: 7 6;
+  stroke-linecap: round;
+}
+.cm-move-label {
+  fill: var(--dawn);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* ── Alex's route + position ──────────────────────────────────────────────── */
+
+.cm-route-line { stroke: var(--dawn); stroke-linecap: round; fill: none; }
+.cm-route-line--done { stroke-width: 3; opacity: .85; }
+.cm-route-line--todo { stroke-width: 2; opacity: .4; stroke-dasharray: 3 7; }
+
+.cm-alex-halo { fill: var(--violet); opacity: .22; }
+.cm-alex-dot { fill: var(--violet); stroke: var(--panel); stroke-width: 1.8; }
+.cm-alex-label {
+  fill: color-mix(in srgb, var(--violet) 78%, var(--ink));
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── Buildings ────────────────────────────────────────────────────────────── */
+
+.cm-node-g .cm-node-halo { opacity: .14; }
+.cm-node-g .cm-node { stroke-width: 2.2; }
+
+.cm-node-g--academic .cm-node {
+  fill: color-mix(in srgb, var(--dawn) 8%, var(--panel));
+  stroke: var(--dawn);
+}
+.cm-node-g--academic .cm-node-halo { fill: var(--dawn); }
+
+.cm-node-g--library .cm-node {
+  fill: color-mix(in srgb, var(--violet) 10%, var(--panel));
+  stroke: var(--violet);
+}
+.cm-node-g--library .cm-node-halo { fill: var(--violet); }
+
+.cm-node-g--student .cm-node {
+  fill: color-mix(in srgb, var(--amber) 12%, var(--panel));
+  stroke: var(--amber);
+}
+.cm-node-g--student .cm-node-halo { fill: var(--amber); }
+
+.cm-node-g--service .cm-node {
+  fill: color-mix(in srgb, var(--ink-muted) 10%, var(--panel));
+  stroke: var(--ink-muted);
+}
+.cm-node-g--service .cm-node-halo { fill: var(--ink-muted); }
+
+/* Incident wins over the building kind for stroke + fill. */
+.cm-node-g--incident .cm-node {
+  fill: color-mix(in srgb, var(--red) 12%, var(--panel));
+  stroke: var(--red);
+  stroke-width: 2.6;
+}
+.cm-node-g--incident .cm-node-halo { fill: var(--red); }
+
+.cm-node-id {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.cm-node-name {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  text-anchor: middle;
+}
+
+/* ── Incident ring / ripple ───────────────────────────────────────────────── */
+
+.cm-node-ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.8;
+  opacity: .8;
+}
+.cm-ripple {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cm-ripple 2.8s ease-out infinite;
+}
+.cm-ripple-2 { animation-delay: .9s; }
+.cm-ripple-3 { animation-delay: 1.8s; }
+
+@keyframes cm-ripple {
+  0%   { transform: scale(1);   opacity: .55; }
+  70%  { transform: scale(2.5); opacity: 0; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.cm-incident-label {
+  fill: var(--red);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* Resolved: a green check on the incident building. */
+.cm-check-badge { fill: var(--dawn); }
+.cm-check {
+  fill: var(--on-dawn);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+/* ── Label legibility ─────────────────────────────────────────────────────── */
+
+/*
+ * Every word sits over a web of edges; a thin panel-coloured halo keeps a line
+ * from running through the glyphs.  Meaning never rests on colour alone: each
+ * label is also a shape (pill, ring, badge, dashed line, texture).
+ */
+.cm-node-name,
+.cm-edge-label,
+.cm-move-label,
+.cm-alex-label,
+.cm-incident-label,
+.cm-wifi-label {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* ── Session pills ────────────────────────────────────────────────────────── */
+
+.cm-pill {
+  fill: color-mix(in srgb, var(--dawn) 14%, var(--panel));
+  stroke: color-mix(in srgb, var(--dawn) 55%, transparent);
+  stroke-width: 1;
+}
+.cm-pill-label {
+  fill: var(--dawn);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* ── Corner readouts ──────────────────────────────────────────────────────── */
+
+.cm-now {
+  fill: var(--ink-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+.cm-leaveby {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Legend ───────────────────────────────────────────────────────────────── */
+
+.cm-legend {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+.cm-legend .cm-sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  background: currentColor;
+  flex: none;
+}
+.cm-sw--class { color: var(--dawn); }
+.cm-sw--incident {
+  color: var(--red);
+  background: transparent;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.cm-sw--wifi {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 32%, transparent);
+  border-radius: 50%;
+}
+.cm-sw--alex { color: var(--violet); border-radius: 50%; }
+.cm-sw--rain {
+  color: var(--ink-muted);
+  background: repeating-linear-gradient(
+    135deg,
+    currentColor 0 1px,
+    transparent 1px 4px
+  );
+}
+.cm-sw--covered {
+  color: var(--dawn);
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed currentColor;
+  border-radius: 0;
+  background: transparent;
+}
+.cm-sw--nums {
+  color: var(--ink-muted);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── Compact variant: building list instead of the SVG ────────────────────── */
+
+.viz-map-list {
+  display: none;
+  gap: var(--sp-2);
+}
+.cm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.cm-list-now {
+  margin: 0 0 var(--sp-1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  color: var(--ink-muted);
+}
+
+.cm-list-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+}
+.cm-list-name {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+.cm-list-meta {
+  grid-column: 1;
+  font-size: .72rem;
+  color: var(--ink-muted);
+}
+.cm-list-chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--sp-1);
+}
+
+.cm-chip {
+  font-size: .68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.cm-chip--ok {
+  color: var(--ink-muted);
+  border-color: var(--line);
+}
+.cm-chip--incident {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+}
+.cm-chip--resolved {
+  color: var(--dawn);
+  background: color-mix(in srgb, var(--dawn) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--dawn) 45%, transparent);
+}
+.cm-chip--wifi {
+  color: color-mix(in srgb, var(--amber) 82%, var(--ink));
+  background: color-mix(in srgb, var(--amber) 14%, var(--panel));
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+}
+.cm-chip--class {
+  color: var(--dawn);
+  background: color-mix(in srgb, var(--dawn) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--dawn) 40%, transparent);
+}
+
+.cm-empty {
+  margin: 0;
+  padding: var(--sp-10) var(--sp-4);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: .85rem;
+}
+
+@media (max-width: 720px) {
+  .cm-map > .cm-svg { display: none; }
+  .viz-map-list { display: grid; }
+}
+
+/* Reduced motion: the ripples become a static ring. */
+@media (prefers-reduced-motion: reduce) {
+  .cm-ripple {
+    animation: none;
+    opacity: .16;
+    transform: none;
+  }
+}

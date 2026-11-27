@@ -28,6 +28,22 @@ function kindLabel(kind: string): string {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
+/** Human labels for the relationship types used in a notification's why path. */
+function humanWhyRel(rel: string): string {
+  const map: Record<string, string> = {
+    covers: 'Service scope',
+    decided_by: 'Decision',
+    enrolled_in: 'Enrollment',
+    teaches: 'Teaching',
+    meets_in: 'Room',
+    proposed_by: 'Proposal',
+    saved: 'Saved event',
+    scoped_to: 'Team scope',
+    taught_by: 'Teaching',
+  }
+  return map[rel] ?? rel.replace(/_/g, ' ')
+}
+
 export default function InboxScreen() {
   const [notifications, setNotifications] = useState<InboxNotification[]>([])
   const [loading, setLoading] = useState(true)
@@ -97,8 +113,7 @@ export default function InboxScreen() {
               <ul className="inbox-why" aria-label="Why you received this">
                 {n.why.map((w, i) => (
                   <li key={i} className="inbox-why-entry">
-                    <span className="why-rel">{w.rel}</span>{' '}
-                    <span className="why-entity">{w.entity_type}:{w.entity_id}</span>
+                    <span className="why-rel">{humanWhyRel(w.rel)}</span>
                     {w.text && <span className="why-text"> — {w.text}</span>}
                   </li>
                 ))}

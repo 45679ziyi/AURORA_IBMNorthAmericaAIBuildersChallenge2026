@@ -1,0 +1,135 @@
+/* PresenterKeys — hint chip + key legend. Token-only colors. */
+
+.presenter-keys {
+  position: fixed;
+  left: var(--sp-3);
+  bottom: var(--sp-3);
+  z-index: 960;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+.presenter-keys > * { pointer-events: auto; }
+
+.presenter-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+.presenter-hint:hover { color: var(--ink); border-color: var(--dawn); }
+
+.presenter-hint kbd {
+  font: inherit;
+  font-weight: 700;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--line) 25%, var(--panel));
+}
+
+.presenter-legend {
+  width: min(360px, calc(100vw - 24px));
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+}
+
+.presenter-legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.presenter-legend-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.presenter-legend-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.presenter-legend-close:hover {
+  background: color-mix(in srgb, var(--line) 35%, var(--panel));
+  color: var(--ink);
+}
+
+.presenter-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+
+.presenter-legend-row {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: var(--sp-2);
+  align-items: baseline;
+}
+
+.presenter-legend-row dt { margin: 0; }
+
+.presenter-legend-row kbd {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--line) 22%, var(--panel));
+  color: var(--ink);
+}
+
+.presenter-legend-row dd {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 639px) {
+  /* Keyboard presenter mode is a desktop/laptop affordance; the floating
+     hint would cover content above the mobile tab bar, so hide it. */
+  .presenter-keys { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presenter-hint,
+  .presenter-legend-close { transition: none; }
+}

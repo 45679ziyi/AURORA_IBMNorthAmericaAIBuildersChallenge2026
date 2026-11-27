@@ -12,24 +12,50 @@
 .skip-link:focus { top: 0; }
 
 /* ── Overall layout ─────────────────────────────────────────────────────── */
+/*
+ * The demo bar is fixed at the top of the viewport; the global header is
+ * fixed directly below it.  The page body is offset by the sum of both so
+ * neither the rail nor the main content sits underneath them.  Both heights
+ * are measured and published as CSS custom properties by App/GlobalHeader.
+ */
 .app-layout {
   display: flex;
   min-height: 100dvh;
   background: var(--paper);
+  padding-top: calc(
+    var(--demo-bar-height, 0px) + var(--global-header-height, 0px)
+  );
+}
+
+/* Presenter mode (H): hide the control chrome without unmounting it, and
+ * collapse the offsets so the page reflows to full height. */
+.app-layout.chrome-hidden {
+  --demo-bar-height: 0px;
+  --global-header-height: 0px;
+  padding-top: 0;
+}
+.app-layout.chrome-hidden .global-header,
+.app-layout.chrome-hidden .demo-bar {
+  display: none;
 }
 
 /* ── Left rail (desktop / tablet) ───────────────────────────────────────── */
 .app-rail {
   width: 220px;
   flex-shrink: 0;
+  align-self: flex-start;
   background: var(--panel);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   padding: var(--sp-6) var(--sp-3);
   position: sticky;
-  top: var(--demo-bar-height, 0px);
-  height: calc(100dvh - var(--demo-bar-height, 0px));
+  top: calc(
+    var(--demo-bar-height, 0px) + var(--global-header-height, 0px)
+  );
+  height: calc(
+    100dvh - var(--demo-bar-height, 0px) - var(--global-header-height, 0px)
+  );
   overflow-y: auto;
 }
 
@@ -99,51 +125,8 @@
 }
 .nav-badge-sm { min-width: 14px; height: 14px; font-size: .58rem; padding: 0 3px; }
 
-/* ── Theme segmented control ────────────────────────────────────────────── */
-.theme-control {
-  display: flex;
-  gap: var(--sp-1);
-  padding: var(--sp-1);
-  background: color-mix(in srgb, var(--line) 30%, var(--panel));
-  border-radius: var(--r-md);
-  align-self: flex-start;
-}
-.theme-btn {
-  display: flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px;
-  border: none; border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition);
-}
-.theme-btn:hover { color: var(--ink); }
-.theme-btn-active {
-  background: var(--panel);
-  color: var(--dawn);
-  box-shadow: var(--shadow);
-}
-
-/* ── Mobile top bar ─────────────────────────────────────────────────────── */
-.app-topbar {
-  display: none; /* hidden on desktop */
-  position: sticky; top: 0; z-index: 100;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  padding: var(--sp-3) var(--sp-4);
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  box-shadow: var(--shadow);
-}
-.topbar-title {
-  font-family: var(--font-display);
-  font-weight: 700; font-size: 1.1rem; color: var(--ink);
-}
-.topbar-actions { display: flex; align-items: center; gap: var(--sp-2); }
-
 /* ── Main content ───────────────────────────────────────────────────────── */
-.app-main { flex: 1; overflow-y: auto; }
+.app-main { flex: 1; min-width: 0; }
 .app-main-inner { padding: var(--sp-6) var(--sp-4) var(--sp-10); }
 
 /* ── Mobile bottom tab bar ──────────────────────────────────────────────── */
@@ -186,13 +169,11 @@
   .rail-brand-sub { display: none; }
   .rail-label { display: none; }
   .rail-link { padding: var(--sp-2); justify-content: center; }
-  .theme-control { flex-direction: column; }
 }
 
-/* Mobile: hide rail, show topbar + tabbar */
+/* Mobile: hide rail, keep the global header + tab bar */
 @media (max-width: 639px) {
   .app-rail  { display: none; }
-  .app-topbar { display: flex; }
   .app-tabbar { display: flex; }
   .app-main-inner {
     padding-top: var(--sp-4);

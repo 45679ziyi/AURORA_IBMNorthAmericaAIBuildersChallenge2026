@@ -1,0 +1,96 @@
+/* DayTimeline — token-only colors. */
+
+.dt-scroll { width: 100%; overflow-x: auto; }
+
+.dt-svg { min-width: 720px; }
+
+.dt-lane { fill: color-mix(in srgb, var(--line) 12%, transparent); }
+.dt-lane-alt { fill: color-mix(in srgb, var(--line) 22%, transparent); }
+
+.dt-lane-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dt-tick { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 6; }
+.dt-tick-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-bar-box { stroke-width: 1.6; }
+.dt-bar-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dt-bar-sub {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+}
+
+.dt-bar-class .dt-bar-box {
+  fill: color-mix(in srgb, var(--dawn) 16%, transparent);
+  stroke: var(--dawn);
+}
+.dt-bar-class .dt-bar-label { fill: var(--ink); }
+.dt-bar-class .dt-bar-sub { fill: var(--ink-muted); }
+
+.dt-bar-block .dt-bar-box {
+  fill: color-mix(in srgb, var(--violet) 16%, transparent);
+  stroke: var(--violet);
+}
+.dt-bar-block .dt-bar-label { fill: var(--ink); }
+.dt-bar-block .dt-bar-sub { fill: var(--ink-muted); }
+
+.dt-bar-event .dt-bar-box {
+  fill: color-mix(in srgb, var(--amber) 16%, transparent);
+  stroke: var(--amber);
+}
+.dt-bar-event .dt-bar-label { fill: var(--ink); }
+.dt-bar-event .dt-bar-sub { fill: var(--ink-muted); }
+
+.dt-hatch-line { stroke: var(--red); stroke-width: 3; opacity: .55; }
+.dt-conflict-box { opacity: .9; }
+.dt-conflict-label {
+  fill: var(--red);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.dt-window-bar { fill: var(--dawn); }
+.dt-window-label {
+  fill: var(--dawn);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dt-deadline-chip {
+  fill: color-mix(in srgb, var(--red) 16%, transparent);
+  stroke: var(--red);
+  stroke-width: 1.4;
+}
+.dt-deadline-label {
+  fill: var(--red);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dt-now-line { stroke: var(--dawn); stroke-width: 2; }
+.dt-now-chip { fill: var(--dawn); }
+.dt-now-label {
+  fill: var(--on-dawn);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

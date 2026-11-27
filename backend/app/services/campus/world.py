@@ -195,13 +195,13 @@ def build_world(db: Session) -> Optional[World]:
     Returns None if not in scenario mode.
     """
     from app.models.models import CalendarEvent, Signal, SimState, Task
-    from app.services.campus.scenario import load_scenario
+    from app.services.campus.scenario import resolve_scenario
 
     state = db.get(SimState, 1)
     if state is None or state.mode != "scenario" or not state.scenario_id:
         return None
 
-    scenario = load_scenario(state.scenario_id)
+    scenario = resolve_scenario(db, state.scenario_id)
     anchor = date.fromisoformat(state.anchor_date)
     user_id = settings.demo_user_id
 

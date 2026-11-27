@@ -27,18 +27,29 @@ const ROLE_LABELS: Record<string, string> = {
 export function PersonaSwitcher({ personas, currentActor, onSwitch }: Props) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   const current = personas.find(p => p.id === currentActor)
   const displayName = current?.display_name ?? currentActor
 
-  // Close on outside click
+  // Close on outside click or Escape
   useEffect(() => {
     if (!open) return
     function handler(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
     document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', handler)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   // Group personas by role
@@ -50,6 +61,8 @@ export function PersonaSwitcher({ personas, currentActor, onSwitch }: Props) {
   return (
     <div className="persona-switcher" ref={ref}>
       <button
+        ref={triggerRef}
+        type="button"
         className="persona-btn"
         onClick={() => setOpen(o => !o)}
         aria-haspopup="listbox"
@@ -62,28 +75,34 @@ export function PersonaSwitcher({ personas, currentActor, onSwitch }: Props) {
       </button>
 
       {open && (
-        <div className="persona-dropdown" role="listbox" aria-label="Switch persona">
+        <div className="persona-dropdown">
           {/* NOT AUTHENTICATION disclaimer */}
           <div className="persona-disclaimer" aria-live="polite">
             DEMO PERSONA, NOT AUTHENTICATION
           </div>
 
-          {Object.entries(byRole).map(([role, list]) => (
-            <div key={role} className="persona-group">
-              <div className="persona-group-label">{ROLE_LABELS[role] ?? role}</div>
-              {list.map(p => (
-                <button
-                  key={p.id}
-                  role="option"
-                  aria-selected={p.id === currentActor}
-                  className={`persona-option${p.id === currentActor ? ' persona-option-active' : ''}`}
-                  onClick={() => { onSwitch(p.id); setOpen(false) }}
-                >
-                  {p.display_name}
-                </button>
-              ))}
-            </div>
-          ))}
+          <div role="listbox" aria-label="Switch persona">
+            {Object.entries(byRole).map(([role, list]) => {
+              const roleLabel = ROLE_LABELS[role] ?? role
+              return (
+                <div key={role} className="persona-group" role="group" aria-label={roleLabel}>
+                  <div className="persona-group-label" aria-hidden="true">{roleLabel}</div>
+                  {list.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="option"
+                      aria-selected={p.id === currentActor}
+                      className={`persona-option${p.id === currentActor ? ' persona-option-active' : ''}`}
+                      onClick={() => { onSwitch(p.id); setOpen(false) }}
+                    >
+                      {p.display_name}
+                    </button>
+                  ))}
+                </div>
+              )
+            })}
+          </div>
         </div>
       )}
     </div>

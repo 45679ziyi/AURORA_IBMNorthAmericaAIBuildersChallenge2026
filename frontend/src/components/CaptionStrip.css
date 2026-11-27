@@ -1,0 +1,50 @@
+/* CaptionStrip — one-line demo caption. Token-only colors. */
+
+.caption-strip {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--sp-10) + var(--sp-2));
+  transform: translateX(-50%);
+  z-index: 940;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: min(760px, calc(100vw - 32px));
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 84%, transparent);
+  color: var(--paper);
+  font-size: 0.78rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.caption-strip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--paper);
+  opacity: 0.5;
+}
+
+.caption-strip-live .caption-strip-dot {
+  background: var(--violet);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 30%, transparent);
+}
+
+.caption-strip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .caption-strip {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--sp-10));
+    max-width: calc(100vw - 24px);
+  }
+}

@@ -1,0 +1,112 @@
+/* Impact ribbons — Sankey-style flow. Token-only colors (color-mix allowed). */
+
+.impact-ribbons {
+  --impact-green: color-mix(in srgb, var(--dawn) 72%, var(--amber));
+  --impact-blue: color-mix(in srgb, var(--violet) 55%, var(--dawn));
+}
+
+.impact-svg-wrap { width: 100%; }
+.impact-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+/* ── SVG text ───────────────────────────────────────────────────────────── */
+.impact-title {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.impact-incident-label {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.impact-incident-sub {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+}
+.impact-section-label {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+.impact-section-sub {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+}
+.impact-outcome-label {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.impact-outcome-head {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+}
+.impact-outcome-sub {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9px;
+}
+.impact-empty {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+
+/* ── Columns ────────────────────────────────────────────────────────────── */
+.impact-column-red { fill: var(--red); }
+.impact-column-amber { fill: var(--amber); }
+.impact-column-violet { fill: var(--violet); }
+.impact-column-dawn { fill: var(--dawn); }
+.impact-column-green { fill: var(--impact-green); }
+.impact-column-blue { fill: var(--impact-blue); }
+.impact-column-muted { fill: var(--ink-muted); }
+
+/* ── Ribbons ────────────────────────────────────────────────────────────── */
+.impact-ribbon {
+  fill-opacity: 0.3;
+  stroke: none;
+}
+.impact-ribbon-red { fill: var(--red); }
+.impact-ribbon-amber { fill: var(--amber); }
+.impact-ribbon-violet { fill: var(--violet); }
+.impact-ribbon-dawn { fill: var(--dawn); }
+.impact-ribbon-green { fill: var(--impact-green); }
+.impact-ribbon-blue { fill: var(--impact-blue); }
+.impact-ribbon-muted { fill: var(--ink-muted); }
+
+/* Outcome label tone (state text is also shown, so colour is never the only cue) */
+.impact-tone-amber { fill: var(--amber); }
+.impact-tone-violet { fill: var(--violet); }
+.impact-tone-dawn { fill: var(--dawn); }
+.impact-tone-green { fill: var(--impact-green); }
+.impact-tone-blue { fill: var(--impact-blue); }
+.impact-tone-red { fill: var(--red); }
+.impact-tone-muted { fill: var(--ink-muted); }
+
+/* ── Note ───────────────────────────────────────────────────────────────── */
+.impact-note {
+  margin: var(--sp-2) 0 0;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-ribbons,
+  .impact-ribbons * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

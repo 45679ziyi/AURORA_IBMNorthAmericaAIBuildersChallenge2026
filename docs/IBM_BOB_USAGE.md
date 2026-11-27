@@ -389,3 +389,19 @@ A third session implementing the full UI_AND_FIX_BRIEF.md: backend fixes, new fe
 ---
 
 > This record is truthful. No Bob usage is fabricated or exaggerated. Entries describe work actually done.
+
+---
+
+## Session addendum — showpiece finishing pass (26 November 2026)
+
+The showpiece brief (`docs/SHOWPIECE_BRIEF.md`) arrived after the V4 build. The
+finishing pass was done outside IBM Bob; this addendum records the boundary so
+the usage log is not read as a Bob session.
+
+- **Bob (V1–V4):** the platform, four tenant packs, authorization, workflows,
+  inbox, evals and submission docs.
+- **Finishing pass:** the pack-day runner, `/viz/*` projections, five signature
+  visuals, global header, opening, presenter mode, screenshot pipeline and the
+  text-sweep fixes. Files and commands are listed in
+  `docs/SHOWPIECE_IMPLEMENTATION.md` and the last section of
+  `docs/BUILD_NOTES.md`.

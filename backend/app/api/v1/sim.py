@@ -37,8 +37,9 @@ from app.schemas.schemas import (
 from app.services.campus.scenario import (
     get_anchor_date,
     get_or_create_sim_state,
-    load_scenario,
+    resolve_scenario,
     seed_scenario,
+    tenant_timezone,
 )
 from app.services.campus.signals import (
     FixtureFeed,
@@ -101,9 +102,10 @@ def _state_to_response(state: SimState) -> SimStateResponse:
     )
 
 
-def _hhmm_to_utc(anchor: date, hhmm: str) -> datetime:
+def _hhmm_to_utc(anchor: date, hhmm: str, tz=None) -> datetime:
     h, m = map(int, hhmm.split(":"))
-    local_dt = _CAMPUS_TZ.localize(
+    zone = tz or _CAMPUS_TZ
+    local_dt = zone.localize(
         datetime(anchor.year, anchor.month, anchor.day, h, m)
     )
     return local_dt.astimezone(timezone.utc)
@@ -179,15 +181,19 @@ def start_scenario(body: SimStartRequest, db: Session = Depends(get_db)):
     Load scenario, seed data, set virtual clock to 07:00 campus time,
     and apply all signals up to 07:30 (the scenario start time).
     """
-    scenario = load_scenario(body.scenario_id)
+    scenario = resolve_scenario(db, body.scenario_id)
     now = get_now()
-    anchor = get_anchor_date(scenario, now)
+    tz = tenant_timezone(db)
+    anchor = get_anchor_date(scenario, now, tz)
 
-    # Seed the world
-    seed_scenario(db, scenario, anchor)
+    # Clear any engine-produced records from a previous run, then seed.
+    if scenario.get("id") == "connected_campus_day":
+        from app.services.campus.day_runner import reset_day_records
+        reset_day_records(db)
+    seed_scenario(db, scenario, anchor, tz)
 
     # Set virtual clock to 07:00 campus time
-    virtual_start = _hhmm_to_utc(anchor, "07:00")
+    virtual_start = _hhmm_to_utc(anchor, "07:00", tz)
     set_virtual_now(virtual_start)
 
     # Persist state
@@ -197,11 +203,17 @@ def start_scenario(body: SimStartRequest, db: Session = Depends(get_db)):
     state.anchor_date = anchor.isoformat()
     state.virtual_now = virtual_start
     state.applied_signal_ids = "[]"
+    state.executed_step_ids = "[]"
     db.commit()
 
     # Apply signals up to scenario start time (07:30)
-    scenario_start_utc = _hhmm_to_utc(anchor, scenario.get("day", {}).get("start", "07:30"))
+    scenario_start_utc = _hhmm_to_utc(
+        anchor, scenario.get("day", {}).get("start", "07:30"), tz
+    )
     _seed_and_apply_up_to(db, scenario, anchor, state, scenario_start_utc)
+
+    # Execute the pack timeline through the real workflows up to the start time.
+    _run_day(db, scenario, anchor, tz, scenario_start_utc)
 
     # Run evaluate after seeding
     _run_evaluate(db)
@@ -220,8 +232,9 @@ def advance_scenario(body: SimAdvanceRequest, db: Session = Depends(get_db)):
     if state.mode != "scenario" or state.scenario_id is None:
         raise HTTPException(status_code=400, detail="No scenario is running. Call /sim/start first.")
 
-    scenario = load_scenario(state.scenario_id)
+    scenario = resolve_scenario(db, state.scenario_id)
     anchor = date.fromisoformat(state.anchor_date)
+    tz = tenant_timezone(db)
 
     current_utc: datetime = _ensure_utc(state.virtual_now) or get_now()
 
@@ -239,7 +252,7 @@ def advance_scenario(body: SimAdvanceRequest, db: Session = Depends(get_db)):
         # Also check fixture for signals not yet persisted
         if next_sig is None:
             feed = FixtureFeed(scenario, anchor)
-            day_end = _hhmm_to_utc(anchor, "23:59")
+            day_end = _hhmm_to_utc(anchor, "23:59", tz)
             all_sigs = feed.poll(current_utc + timedelta(seconds=1), day_end + timedelta(seconds=60))
             if all_sigs:
                 all_sigs.sort(key=lambda s: s.at_utc)
@@ -252,7 +265,7 @@ def advance_scenario(body: SimAdvanceRequest, db: Session = Depends(get_db)):
             new_utc = sig_at + timedelta(seconds=1)
 
     elif body.to is not None:
-        new_utc = _hhmm_to_utc(anchor, body.to)
+        new_utc = _hhmm_to_utc(anchor, body.to, tz)
 
     elif body.minutes is not None:
         new_utc = current_utc + timedelta(minutes=body.minutes)
@@ -271,6 +284,9 @@ def advance_scenario(body: SimAdvanceRequest, db: Session = Depends(get_db)):
 
     # Apply signals in range (current, new_utc]
     _seed_and_apply_up_to(db, scenario, anchor, state, new_utc)
+
+    # Execute the pack timeline through the real workflows up to new_utc.
+    _run_day(db, scenario, anchor, tz, new_utc)
 
     # U3 Director: run autopilot steps if enabled
     director_mode = getattr(state, "director_mode", "off") or "off"
@@ -324,16 +340,25 @@ def reset_sim(db: Session = Depends(get_db)):
     if state.mode != "scenario" or state.scenario_id is None:
         raise HTTPException(status_code=400, detail="No scenario is running.")
 
-    scenario = load_scenario(state.scenario_id)
+    scenario = resolve_scenario(db, state.scenario_id)
     anchor = date.fromisoformat(state.anchor_date)
+    tz = tenant_timezone(db)
 
-    seed_scenario(db, scenario, anchor)
+    seed_scenario(db, scenario, anchor, tz)
 
-    virtual_start = _hhmm_to_utc(anchor, "07:00")
+    virtual_start = _hhmm_to_utc(anchor, "07:00", tz)
     set_virtual_now(virtual_start)
     state.virtual_now = virtual_start
     state.applied_signal_ids = "[]"
+    state.executed_step_ids = "[]"
     db.commit()
+
+    # Rebuild the engine-produced records for the fresh day.
+    from app.services.campus.day_runner import reset_day_records, run_day_steps
+    reset_day_records(db)
+    run_day_steps(db, scenario, anchor, tz, virtual_start)
+
+    _run_evaluate(db)
 
     db.refresh(state)
     return _state_to_response(state)
@@ -408,6 +433,19 @@ def feeds_status(db: Session = Depends(get_db)):
 
 
 # ─── Evaluate ─────────────────────────────────────────────────────────────────
+
+def _run_day(db: Session, scenario: dict, anchor: date, tz, up_to_utc: datetime) -> None:
+    """Execute the tenant pack's Connected Campus Day timeline (no-op for legacy)."""
+    if scenario.get("id") != "connected_campus_day":
+        return
+    from app.services.campus.day_runner import run_day_steps
+    try:
+        run_day_steps(db, scenario, anchor, tz, up_to_utc)
+    except Exception:
+        # Never let a demo side effect break the clock endpoint.
+        import logging
+        logging.getLogger(__name__).exception("day runner failed")
+
 
 def _run_evaluate(db: Session) -> None:
     """Run the M2 planning engine evaluate()."""

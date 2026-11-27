@@ -1,105 +1,77 @@
-# AURORA — 3-Minute Demo Script
+# AURORA — 3-minute demo script (showpiece build)
 
-This is the narrated script for the three-minute Connected Campus Day demo, following Appendix F of the V3 brief.
+Short version for recording. The whole day is simulated; say "simulated"
+where it applies. Do **not** claim live integrations, FERPA, encryption or
+measured time savings.
 
----
+## Pre-flight (5 minutes before)
 
-## Before you start
+1. Backend: `cd backend && source .venv/bin/activate && uvicorn app.main:app --port 8000`
+2. Frontend: `cd frontend && npm run dev`
+3. Open `http://localhost:5173`, tenant **SBU Demo**, persona **Alex (Student)**.
+4. Click **Start the day** in the global header. The Demo bar appears with a virtual clock.
+5. Drag/advance to **12:20** (or use presenter key `4` then `→`). Leave the opening overlay to play once, or press **Skip**.
+6. Check: Signal flow reads **11 processed / 2 decisions / 8 handled / 1 filtered**; Facilities (persona **Morgan**) has a campus map and two work items; Event Spine says **resolved**.
 
-1. Start backend: `cd backend && source .venv/bin/activate && uvicorn app.main:app --reload --port 8000`
-2. Start frontend: `cd frontend && npm run dev`
-3. Open **http://localhost:5173**
-4. Make sure the tenant is set to **SBU Demo** (top bar)
-5. Make sure the persona is **Alex (Student)**
+Presenter keys (desktop): `Space` play/pause, `→` next signal, `1` 10:05 incident, `2` 10:35 approval, `3` 11:40 Wi-Fi, `4` 12:15 Career Fair conflict, `P` next persona, `T` next tenant, `H` hide chrome, `C` caption, `?` legend.
 
----
+## 0:00–0:15 | Before and after
 
-## 0:00 — 0:20 | The problem
+**Say:** "A university is five systems and six offices. When anything changes, the student is the integrator. AURORA makes the invisible coordination visible."
 
-**Say:** "A university is five systems and six offices. When anything changes, the student is the integrator."
+**Show:** The opening overlay if it is still playing; otherwise the top of Today.
 
-**Show:** The student command center. Point to the empty decision area. "Right now, nothing has happened. But in a moment, three things will go wrong at once."
+## 0:15–0:50 | The day plays
 
----
+**Action:** Press `Space`. Let the clock move; the Signal flow counters climb.
 
-## 0:20 — 0:55 | One event, many roles
+**Say:** "Nine feeds, one day. Most signals are handled or filtered without bothering anyone. Today: eleven processed by 12:20 — two need a decision, eight handled, one filtered."
 
-**Action:** In the Demo Bar, click **Start** → select `disrupted_tuesday`. Click **Play** at 300×. Let it run until the cooling fault fires (around `10:05` on the clock). Pause.
+**Point:** "Shuttle Route 3 delayed" is filtered because it is not on Alex's route. "Rain 2 to 5 PM" is handled; the walking buffer adjusts, no card.
 
-**Say:** "A cooling fault just reported 27.8°C and rising in the lecture hall. Three things happened simultaneously: Facilities got a work order, the two faculty teaching there got a teaching-impact notice, and the 19 affected students got a status notification. But not Dana — Dana isn't enrolled in those sections."
+## 0:50–1:35 | One event, five roles
 
-**Action:** Click on the cooling fault event chip in campus status. This opens the **Event Spine** at `/events/ce_xxxx`.
+**Action:** Pause at **10:40**. Open **Facilities** (`P` until Morgan, or the persona switcher). Point at the campus map: cooling fault on JAV LH1, Wi-Fi zone, the student's route, the room-move arrow.
 
-**Say:** "One event. One ID. Here's what each role sees — Facilities sees the full incident and the work order. Faculty see section counts. Students see status. AcadOps sees the approval queue. Nobody sees more than they need to."
+**Action:** Open **Event Spine** from the work item (or navigate to `/events/incident`).
 
-**Point to:** The impact section — "2 sections, 168 students. One feasible alternative room."
+**Say:** "One canonical event, five role lanes. Facilities proposes the room move. Watch what happens when Facilities tries to approve:"
 
----
+**Point:** the red **DENIED** node and `POLICY_ROOM_REASSIGN_APPROVER` — "Facilities cannot approve a room reassignment. The server says no, and the visual says why."
 
-## 0:55 — 1:25 | A real decision
+**Action:** Switch to **Taylor (Academic Ops)**. Show the approval in the lane, then the green **Room moved** and the impact ribbon turning green. "The resolution reaches every role."
 
-**Action:** Switch persona to **Morgan (Facilities)** using the persona switcher.
+## 1:35–2:05 | A decision for the student
 
-**Say:** "I'm now acting as Morgan. This is not authentication — this is a demo persona. The server enforces what Morgan can and can't do."
+**Action:** Switch back to **Alex**, `/events/incident` or Today.
 
-**Show:** The Facilities workspace. There's a room reassignment work item. Click **Propose room change**, enter room CS-LH2, submit.
+**Say:** "The Career Fair moved onto the same afternoon as CSE 316. The planner found the one window that works: 2:00–2:45, leave by 2:49."
 
-**Action:** Try to approve it as Morgan (click "Approve" if available).
+**Point:** the Career Fair card and, on Today, the recommendation.
 
-**Say:** "Morgan cannot approve this. The server returns 403 — Academic Operations must approve room changes, not Facilities."
+## 2:05–2:35 | Four universities, one build
 
-**Action:** Switch to **Taylor (Academic Ops)**. The approval queue shows the pending reassignment. Click **Approve**, enter a rationale. Submit.
+**Action:** Press `T` to cycle tenants (or use the tenant switcher). Start the day for the new tenant if the bar is not running.
 
-**Say:** "Taylor approves with a rationale. Watch the student and faculty views."
+**Say:** "Same build. Rhine Valley: Berlin time, 24-hour clock, ECTS, different building names, different role vocabulary. The signal flow and map recompute from that tenant's own pack."
 
-**Action:** Switch back to Alex. The timeline and campus status now show the updated room.
+**Point:** 13:35 on the Rhine clock; the copy is 24-hour; role names change ("Examinations and Timetabling").
 
----
+## 2:35–2:55 | Proof
 
-## 1:25 — 1:50 | Quiet by design
+**Action:** **Trust & Quality**.
 
-**Action:** Resume play. Let it advance to `11:40` (Wi-Fi degradation).
+**Say:** "Authorization: 300 of 300 cases. Prompt injection: 0 of 20. Tenant leakage: 0 of 50. Determinism: identical move sets. No send action exists anywhere in the code — a test asserts it."
 
-**Say:** "Wi-Fi degraded in one building zone. Ten students were notified — the students enrolled in the affected section. Blake and Dana were not notified. Two signals were filtered with a reason."
+## 2:55–3:00 | Close
 
-**Point to:** The Wi-Fi event. "Alex submits a report from the library. Instead of creating a second event, it joins the existing Wi-Fi event. One event, one thread."
-
----
-
-## 1:50 — 2:25 | Portable
-
-**Action:** Switch the **tenant** to **Pacific Demo** (top bar, Demo Universities). Click **Replay from reset** (or stop and restart).
-
-**Say:** "Pacific Demo: quarter system, Los Angeles time. Same build, different pack."
-
-**Point to:** The clock showing LA time, "Fall Quarter 2026" in the term display, class times shifted.
-
-**Action:** Switch to **Rhine Demo**. 
-
-**Say:** "Rhine: 24-hour clock, ECTS credits, Berlin time zone. Same binary, same code, a university is a pack that passes a validator."
-
-**Show:** `tools/validate_tenant_pack.py --help` (or just say it exists).
+**Say:** "Read-only. Advisory. Synthetic. A coordination layer for any university — built with IBM Bob, finished with the showpiece pass."
 
 ---
 
-## 2:25 — 2:50 | Trusted
+## Contingency
 
-**Action:** Switch back to **SBU Demo**. Navigate to **Trust & Quality** (in the nav for the tenant admin persona, or show it directly).
-
-**Say:** "Authorization: 300 cases, 100% pass rate. Injection tests: 0 successful out of 20. No SMTP, no SMS, no push. Tenant leakage probes: 0 of 50. The eval harness runs offline — no API key required."
-
-**Show:** The eval numbers on screen.
-
----
-
-## 2:50 — 3:00 | Close
-
-**Say:** "Read-only. Advisory. Synthetic data. A coordination layer for any university — built end-to-end with IBM Bob."
-
----
-
-## Contingency notes
-
-- If the scenario gets stuck: click **Reset** in the Demo Bar
-- If the tenant switch doesn't load: refresh and re-enter the tenant header manually
-- If work items don't appear: advance time slightly past the expected event time
+- If the clock is wrong or no Demo bar: click **Start the day** in the header; it reloads into the scenario.
+- If a work item is missing: advance to 10:40 and refresh; the engine replays the timeline.
+- If a tenant has no scenario: switch back to SBU and click **Start the day** again.
+- If the presenter keys do nothing: click the page once (focus must not be in an input).

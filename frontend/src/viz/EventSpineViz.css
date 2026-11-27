@@ -1,0 +1,273 @@
+/* Event spine — swimlane timeline. Token-only colors (color-mix allowed). */
+
+.spine-viz {
+  --spine-signal: var(--red);
+  --spine-work: var(--amber);
+  --spine-decision: var(--violet);
+  --spine-notify: var(--dawn);
+  --spine-denied: var(--red);
+  --spine-done: color-mix(in srgb, var(--dawn) 72%, var(--amber));
+}
+
+/* ── Frame header extras ────────────────────────────────────────────────── */
+.spine-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.spine-canonical {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--line) 35%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.spine-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.spine-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.spine-status.is-not-yet {
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--line) 30%, transparent);
+}
+.spine-status.is-in-progress {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  border-color: color-mix(in srgb, var(--amber) 40%, transparent);
+}
+.spine-status.is-resolved {
+  color: var(--spine-done);
+  background: color-mix(in srgb, var(--spine-done) 13%, transparent);
+  border-color: color-mix(in srgb, var(--spine-done) 38%, transparent);
+}
+
+/* ── SVG ────────────────────────────────────────────────────────────────── */
+.spine-svg-wrap { width: 100%; }
+.spine-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.spine-band {
+  fill: color-mix(in srgb, var(--line) 14%, var(--panel));
+  stroke: color-mix(in srgb, var(--line) 55%, transparent);
+  stroke-width: 1;
+}
+.spine-band-alt {
+  fill: color-mix(in srgb, var(--line) 30%, var(--panel));
+}
+.spine-lane-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.spine-tick-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.9;
+}
+.spine-tick-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+}
+.spine-empty {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+/* Edges + arrowheads */
+.spine-edge {
+  fill: none;
+  stroke-width: 1.7;
+  opacity: 0.7;
+}
+.spine-edge-signal { stroke: var(--spine-signal); }
+.spine-edge-work { stroke: var(--spine-work); }
+.spine-edge-decision { stroke: var(--spine-decision); }
+.spine-edge-notify { stroke: var(--spine-notify); }
+.spine-edge-denied { stroke: var(--spine-denied); }
+.spine-edge-done { stroke: var(--spine-done); }
+.spine-arrow-signal { fill: var(--spine-signal); }
+.spine-arrow-work { fill: var(--spine-work); }
+.spine-arrow-decision { fill: var(--spine-decision); }
+.spine-arrow-notify { fill: var(--spine-notify); }
+.spine-arrow-denied { fill: var(--spine-denied); }
+.spine-arrow-done { fill: var(--spine-done); }
+
+/* Node cards */
+.spine-node-rect {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+.spine-node-dot { fill: var(--ink-muted); }
+.spine-node-label {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.spine-node-sub {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+}
+.spine-node-signal .spine-node-rect { stroke: var(--spine-signal); }
+.spine-node-signal .spine-node-dot { fill: var(--spine-signal); }
+.spine-node-work .spine-node-rect { stroke: var(--spine-work); }
+.spine-node-work .spine-node-dot { fill: var(--spine-work); }
+.spine-node-decision .spine-node-rect { stroke: var(--spine-decision); }
+.spine-node-decision .spine-node-dot { fill: var(--spine-decision); }
+.spine-node-notify .spine-node-rect { stroke: var(--spine-notify); }
+.spine-node-notify .spine-node-dot { fill: var(--spine-notify); }
+.spine-node-done .spine-node-rect { stroke: var(--spine-done); }
+.spine-node-done .spine-node-dot { fill: var(--spine-done); }
+.spine-node-denied .spine-node-rect {
+  stroke: var(--spine-denied);
+  stroke-width: 2.6;
+}
+.spine-node-denied .spine-node-dot { fill: var(--spine-denied); }
+
+/* ── Legend ─────────────────────────────────────────────────────────────── */
+.spine-legend { margin-top: var(--sp-2); }
+.spine-swatch { background: currentColor; }
+.spine-swatch.spine-kind-signal { color: var(--spine-signal); }
+.spine-swatch.spine-kind-work { color: var(--spine-work); }
+.spine-swatch.spine-kind-decision { color: var(--spine-decision); }
+.spine-swatch.spine-kind-notify { color: var(--spine-notify); }
+.spine-swatch.spine-kind-denied { color: var(--spine-denied); }
+.spine-swatch.spine-kind-done { color: var(--spine-done); }
+
+/* ── Footer (denied policy + note) ──────────────────────────────────────── */
+.spine-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+.spine-denied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--spine-denied) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--spine-denied) 32%, transparent);
+  border-radius: var(--r-md);
+}
+.spine-denied strong { color: var(--ink); font-weight: 700; }
+.spine-denied code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  color: var(--spine-denied);
+}
+.spine-denied-tag {
+  color: var(--spine-denied);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.spine-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+/* ── Narrow screen: vertical timeline grouped by time ───────────────────── */
+.spine-list { display: none; list-style: none; margin: 0; padding: 0; }
+.spine-list-group {
+  border-left: 2px solid var(--line);
+  padding-left: var(--sp-3);
+  padding-bottom: var(--sp-3);
+}
+.spine-list-group:last-child { padding-bottom: 0; }
+.spine-list-time {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: var(--sp-1);
+}
+.spine-list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.spine-list-item {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  gap: var(--sp-2);
+  align-items: start;
+}
+.spine-list-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  background: var(--ink-muted);
+}
+.spine-kind-signal .spine-list-dot { background: var(--spine-signal); }
+.spine-kind-work .spine-list-dot { background: var(--spine-work); }
+.spine-kind-decision .spine-list-dot { background: var(--spine-decision); }
+.spine-kind-notify .spine-list-dot { background: var(--spine-notify); }
+.spine-kind-denied .spine-list-dot { background: var(--spine-denied); }
+.spine-kind-done .spine-list-dot { background: var(--spine-done); }
+.spine-list-body { display: flex; flex-direction: column; gap: 1px; }
+.spine-list-lane {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.spine-list-label { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+.spine-list-sub { font-size: 0.74rem; color: var(--ink-muted); }
+.spine-list-empty { color: var(--ink-muted); font-size: 0.8rem; margin: 0; }
+
+@media (max-width: 639px) {
+  .spine-svg-wrap { display: none; }
+  .spine-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine-viz,
+  .spine-viz * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

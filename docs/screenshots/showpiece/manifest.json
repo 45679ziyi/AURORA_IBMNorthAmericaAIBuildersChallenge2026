@@ -1,0 +1,602 @@
+[
+  {
+    "file": "sbu_demo_0730_today_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "07:30",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_0730_today_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "07:30",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_0730_today_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "07:30",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_0730_today_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "07:30",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1010_today_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "10:10",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1010_today_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "10:10",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1010_today_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "10:10",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1010_today_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "10:10",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1040_spine-facilities_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1040_spine-facilities_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1040_spine-facilities_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1040_spine-facilities_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1040_spine-student_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1040_spine-student_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1040_spine-student_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1040_spine-student_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "10:40",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_today_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_today_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_today_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_today_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_facilities_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_facilities_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_facilities_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_facilities_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_spine-facilities_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_spine-facilities_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_spine-facilities_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_spine-facilities_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_spine-student_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_spine-student_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_spine-student_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_spine-student_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1615_facilities_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "16:15",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1615_facilities_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "16:15",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1615_facilities_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "16:15",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1615_facilities_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "16:15",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1220_today_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1220_today_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1220_today_mobile_dark.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1220_today_mobile_light.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1220_facilities_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1220_facilities_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1220_facilities_mobile_dark.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1220_facilities_mobile_light.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1220_spine-facilities_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1220_spine-facilities_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1220_spine-facilities_mobile_dark.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1220_spine-facilities_mobile_light.png",
+    "tenant": "rhine_demo",
+    "at": "12:20",
+    "path": "/events/incident",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1335_today_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1335_today_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1335_today_mobile_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1335_today_mobile_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1335_facilities_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1335_facilities_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1335_facilities_mobile_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1335_facilities_mobile_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/facilities",
+    "persona": "facilities_morgan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1335_spine-student_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1335_spine-student_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "rhine_demo_1335_spine-student_mobile_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "rhine_demo_1335_spine-student_mobile_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/events/incident",
+    "persona": "student_alex",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_day-timeline_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark",
+    "detail": ".viz-frame:has(.dt-svg)"
+  },
+  {
+    "file": "sbu_demo_1220_day-timeline_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light",
+    "detail": ".viz-frame:has(.dt-svg)"
+  },
+  {
+    "file": "sbu_demo_1220_portability_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/trust",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark",
+    "detail": ".viz-frame:has(.pw-grid)"
+  },
+  {
+    "file": "sbu_demo_1220_portability_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/trust",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light",
+    "detail": ".viz-frame:has(.pw-grid)"
+  },
+  {
+    "file": "rhine_demo_1335_portability_desktop_dark.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/trust",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "dark",
+    "detail": ".viz-frame:has(.pw-grid)"
+  },
+  {
+    "file": "rhine_demo_1335_portability_desktop_light.png",
+    "tenant": "rhine_demo",
+    "at": "13:35",
+    "path": "/trust",
+    "persona": "student_alex",
+    "viewport": "desktop",
+    "theme": "light",
+    "detail": ".viz-frame:has(.pw-grid)"
+  }
+]

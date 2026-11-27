@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.tenancy import ActorContext, resolve_actor
 from app.db.session import get_db
 from app.models.models import CanonicalEvent, SimState
-from app.services.campus.scenario import load_scenario
+from app.services.campus.scenario import resolve_scenario
 
 router = APIRouter(prefix="/campus", tags=["campus"])
 
@@ -76,7 +76,7 @@ def list_buildings(
 
     if state and state.mode == "scenario" and state.scenario_id:
         try:
-            sc = load_scenario(state.scenario_id)
+            sc = resolve_scenario(db, state.scenario_id)
             scenario_buildings = sc.get("buildings", [])
         except Exception:
             pass

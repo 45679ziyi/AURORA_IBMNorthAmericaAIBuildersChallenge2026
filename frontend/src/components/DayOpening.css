@@ -1,0 +1,330 @@
+/* DayOpening — "day begins" opening overlay. Token-only colors. */
+
+.day-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: do-fade-in 0.35s ease;
+  transition: opacity 0.55s ease;
+}
+
+.day-opening--leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.do-skip {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+
+.day-opening-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  width: min(680px, calc(100vw - 24px));
+}
+
+/* ── Stage ──────────────────────────────────────────────────────────────── */
+.day-opening-stage {
+  position: relative;
+  width: 100%;
+  height: min(430px, 54vh);
+}
+
+/* AURORA ring */
+.do-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(230px, 46vw);
+  height: min(230px, 46vw);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+  border: 2px solid color-mix(in srgb, var(--dawn) 32%, transparent);
+  box-shadow:
+    0 0 0 16px color-mix(in srgb, var(--dawn) 7%, transparent),
+    0 0 70px color-mix(in srgb, var(--dawn) 22%, transparent);
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.do-ring::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--dawn);
+  border-right-color: color-mix(in srgb, var(--violet) 65%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: do-spin 3.4s linear infinite;
+}
+
+.do-ring-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(150px, 30vw);
+  height: min(150px, 30vw);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--dawn) 16%, transparent) 0%,
+    transparent 70%
+  );
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.day-opening--merge .do-ring,
+.day-opening--outcomes .do-ring {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.day-opening--merge .do-ring::before,
+.day-opening--outcomes .do-ring::before {
+  opacity: 0.95;
+}
+.day-opening--merge .do-ring-core,
+.day-opening--outcomes .do-ring-core {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.day-opening--leaving .do-ring {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.day-opening--leaving .do-ring-core {
+  opacity: 0;
+}
+
+/* Student at the centre */
+.do-student {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--dawn) 35%, var(--line));
+  color: var(--dawn);
+  box-shadow: var(--shadow-md);
+  z-index: 2;
+  transition: opacity 0.6s ease, transform 0.9s ease;
+}
+
+.day-opening--merge .do-student { transform: translate(-50%, -50%) scale(0.82); }
+.day-opening--outcomes .do-student {
+  opacity: 0.85;
+  transform: translate(-50%, -50%) scale(0.72);
+}
+
+.do-brand {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 44px);
+  transform: translateX(-50%);
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--dawn);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.day-opening--merge .do-brand,
+.day-opening--outcomes .do-brand { opacity: 1; }
+
+/* ── System tiles ───────────────────────────────────────────────────────── */
+.do-tiles {
+  position: static;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.do-tile {
+  position: absolute;
+  left: var(--tx);
+  top: var(--ty);
+  transform: translate(-50%, -50%);
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    left 0.85s cubic-bezier(0.5, 0, 0.2, 1),
+    top 0.85s cubic-bezier(0.5, 0, 0.2, 1),
+    transform 0.85s cubic-bezier(0.5, 0, 0.2, 1),
+    opacity 0.55s ease;
+}
+
+.do-tile-1 { --tx: 18%; --ty: 22%; }
+.do-tile-2 { --tx: 82%; --ty: 17%; }
+.do-tile-3 { --tx: 84%; --ty: 50%; }
+.do-tile-4 { --tx: 15%; --ty: 71%; }
+.do-tile-5 { --tx: 76%; --ty: 80%; }
+
+.day-opening--merge .do-tile,
+.day-opening--outcomes .do-tile,
+.day-opening--leaving .do-tile {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.25);
+  opacity: 0;
+}
+
+/* ── Outcomes ───────────────────────────────────────────────────────────── */
+.do-outcomes {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%) translateY(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.day-opening--outcomes .do-outcomes,
+.day-opening--leaving .do-outcomes {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.do-outcome {
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.do-outcome-decision {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--amber) 36%, var(--line));
+}
+.do-outcome-handled {
+  color: var(--dawn);
+  background: color-mix(in srgb, var(--dawn) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--dawn) 32%, var(--line));
+}
+.do-outcome-filtered {
+  color: var(--ink-muted);
+}
+
+/* ── Copy ───────────────────────────────────────────────────────────────── */
+.day-opening-copy {
+  text-align: center;
+  max-width: 520px;
+}
+.do-line {
+  margin: 0 0 var(--sp-1);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.do-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* ── Keyframes ──────────────────────────────────────────────────────────── */
+@keyframes do-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes do-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .day-opening-stage { height: min(360px, 48vh); }
+  .do-tile { font-size: 0.68rem; padding: 4px 8px; }
+  .do-tile-1 { --tx: 20%; --ty: 20%; }
+  .do-tile-2 { --tx: 78%; --ty: 16%; }
+  .do-tile-3 { --tx: 82%; --ty: 50%; }
+  .do-tile-4 { --tx: 15%; --ty: 72%; }
+  .do-tile-5 { --tx: 74%; --ty: 82%; }
+  .do-line { font-size: 0.95rem; }
+  .do-sub { font-size: 0.74rem; }
+  .do-skip { top: var(--sp-2); right: var(--sp-2); }
+}
+
+/* ── Reduced motion: final state, no long animation ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .day-opening,
+  .day-opening *,
+  .day-opening *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .day-opening { background: color-mix(in srgb, var(--paper) 96%, transparent); }
+  .day-opening--reduced .do-tile { display: none; }
+  .day-opening--reduced .do-ring,
+  .day-opening--reduced .do-ring-core,
+  .day-opening--reduced .do-brand,
+  .day-opening--reduced .do-student {
+    opacity: 1;
+  }
+  .day-opening--reduced .do-ring {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow:
+      0 0 0 16px color-mix(in srgb, var(--dawn) 10%, transparent),
+      0 0 70px color-mix(in srgb, var(--dawn) 26%, transparent);
+  }
+  .day-opening--reduced .do-ring-core {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .day-opening--reduced .do-outcomes {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}

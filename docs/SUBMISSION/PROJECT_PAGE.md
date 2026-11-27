@@ -12,11 +12,14 @@
 
 ## Screenshot strip
 
-| Student command center | Event Spine | Facilities workspace | Tenant switch |
-|---|---|---|---|
-| Two-column layout: decisions left, campus status right | One canonical ID, five role projections | Work-order queue + impact map | Pacific Demo (quarter system, LA time) |
+| Student command center (12:20) | One event, five roles |
+|---|---|
+| ![Signal flow on Today](../screenshots/showpiece/sbu_demo_1220_today_desktop_dark.png) | ![Event spine](../screenshots/showpiece/sbu_demo_1220_spine-facilities_desktop_dark.png) |
+| **Campus map (Facilities)** | **Portability: Rhine, 24-hour clock** |
+| ![Campus map](../screenshots/showpiece/sbu_demo_1220_facilities_desktop_dark.png) | ![Rhine at 13:35](../screenshots/showpiece/rhine_demo_1335_today_desktop_dark.png) |
 
-*(Screenshots at `docs/screenshots/` — Playwright not installed in this environment; screenshots require manual capture)*
+*Captured from the real app with `frontend/scripts/visual_shots.py --all-themes`
+(60 images: 15 scenes × 2 viewports × 2 themes)*
 
 ---
 
@@ -33,6 +36,21 @@
 | Four validated university packs | Real institutional data of any kind |
 
 ---
+
+## The signature visuals
+
+Five visuals computed on the server from the tenant pack at the current virtual
+time, never from screen fixtures: **signal flow** (nine feeds → one ring →
+decision / handled / filtered), **campus map** (footprint, walking minutes,
+incident, Wi-Fi zone, rain, the student's route, room-move arrow), **event
+spine** (five role lanes with a policy-denied approval), **impact ribbons**
+(ribbon height = headcount) and **reach rings** (notified/acknowledged, `<5`
+small-count suppression). They are backed by `GET /viz/*` and carry a visible
+`SIMULATION` label.
+
+The Connected Campus Day can be started from the global header's **Start the
+day** button and replayed deterministically. See
+[`../SHOWPIECE_IMPLEMENTATION.md`](../SHOWPIECE_IMPLEMENTATION.md).
 
 ## Architecture
 

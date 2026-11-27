@@ -46,6 +46,21 @@ Follows the submission requirements from V3 brief Section 11.
 
 ---
 
+## Slide 3b — Making the intelligence visible
+
+**Title:** The story is drawn, not described
+**Content:**
+- **Signal flow:** 9 feeds → one ring → 2 decisions / 8 handled / 1 filtered (at 12:20)
+- **Campus map:** the fault, the Wi-Fi zone, the student's route and the room-move arrow
+- **Event spine:** five lanes, one policy-denied approval, resolution reaching everyone
+- **Impact + reach:** ribbon height = headcount; `<5` small counts suppressed
+- All computed by `GET /viz/*`; no visual imports a fixture; every visual says `SIMULATION`
+- Screenshot: `docs/screenshots/showpiece/sbu_demo_1220_today_desktop_dark.png`, `.../sbu_demo_1220_spine-facilities_desktop_dark.png`
+
+**Speaker note:** "The brief said the intelligence was invisible. These five visuals are the product: signals in, a decision out, and the same event reaching every role without leaking a name."
+
+---
+
 ## Slide 4 — Portability (4 universities, 1 build)
 
 **Title:** A university is a pack  

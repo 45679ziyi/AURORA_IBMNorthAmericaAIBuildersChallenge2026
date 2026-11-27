@@ -1,9 +1,9 @@
 import { Routes, Route, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
   Home, CalendarDays, CheckSquare, MapPin, MessageSquare, Shield,
-  Monitor, Sun, Moon, Bell, BookOpen, Wrench, Wifi, ClipboardList,
-  Calendar, LayoutDashboard, type LucideIcon,
+  Bell, BookOpen, Wrench, Wifi, ClipboardList, Calendar, LayoutDashboard,
+  type LucideIcon,
 } from 'lucide-react'
 import TodayScreen from '../features/dashboard/TodayScreen'
 import PlannerScreen from '../features/planner/PlannerScreen'
@@ -19,21 +19,21 @@ import ITScreen from '../features/it/ITScreen'
 import AcadopsScreen from '../features/acadops/AcadopsScreen'
 import OrgScreen from '../features/org/OrgScreen'
 import TrustQualityScreen from '../features/trust/TrustQualityScreen'
-import { InboxBell } from '../features/inbox/InboxBell'
 import { Toast, ToastProvider } from '../components/Toast'
 import { ConfirmProvider } from '../components/ConfirmModal'
 import { BadgesProvider, useBadges } from '../state/badges'
 import { DemoBar } from '../components/DemoBar'
-import { PersonaSwitcher } from '../components/PersonaSwitcher'
-import { TenantSwitcher } from '../components/TenantSwitcher'
+import { GlobalHeader, type ThemeChoice } from '../components/GlobalHeader'
+import { PresenterKeys } from '../components/PresenterKeys'
+import { CaptionStrip } from '../components/CaptionStrip'
+import { DayOpening } from '../components/DayOpening'
 import { useNow } from '../hooks/useNow'
 import { useIdentity } from '../hooks/useIdentity'
 import { useTenantConfig } from '../hooks/useTenantConfig'
+import { usePresenterMode } from '../hooks/usePresenterMode'
 import './App.css'
 
 // ── Theme management ─────────────────────────────────────────────────────────
-
-type ThemeChoice = 'system' | 'light' | 'dark'
 
 function resolveTheme(choice: ThemeChoice): 'light' | 'dark' {
   if (choice === 'dark') return 'dark'
@@ -81,46 +81,44 @@ const NAV_BADGE_MAP: Record<string, string> = {
   inbox:    'overdueTasks',
 }
 
-// ── Theme segmented control ───────────────────────────────────────────────────
-
-function ThemeControl({ choice, onChange }: { choice: ThemeChoice; onChange: (c: ThemeChoice) => void }) {
-  const opts: { value: ThemeChoice; Icon: typeof Monitor; label: string }[] = [
-    { value: 'system', Icon: Monitor, label: 'System theme' },
-    { value: 'light',  Icon: Sun,     label: 'Light theme'  },
-    { value: 'dark',   Icon: Moon,    label: 'Dark theme'   },
-  ]
-  return (
-    <div className="theme-control" role="group" aria-label="Theme">
-      {opts.map(({ value, Icon, label }) => (
-        <button
-          key={value}
-          className={`theme-btn${choice === value ? ' theme-btn-active' : ''}`}
-          onClick={() => onChange(value)}
-          aria-label={label}
-          aria-pressed={choice === value}
-          title={label}
-        >
-          <Icon size={15} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
-  )
-}
-
 // ── App shell ─────────────────────────────────────────────────────────────────
-
-const DEMO_BAR_HEIGHT = 44
 
 function AppShell() {
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredTheme)
+  const [playing, setPlaying] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { badges } = useBadges()
-  const { simState, now: _now } = useNow()
+  const { simState } = useNow()
   const demoBarActive = simState?.mode === 'scenario'
-  const { me, personas, currentActor, switchActor } = useIdentity()
+  const { me, personas, currentActor, currentTenant, switchActor } = useIdentity()
   // U2: load tenant config to set timezone + clock for lib/time
   useTenantConfig()
+
+  const togglePlay = useCallback(() => setPlaying(p => !p), [])
+  // Stable callbacks keep DemoBar's auto-advance interval from restarting on
+  // every App re-render (useNow re-renders the shell twice a second).
+  const handleAdvance = useCallback(() => { /* screens poll via useNow */ }, [])
+  const handleReset = useCallback(() => { /* screens poll via useNow */ }, [])
+  const handleStop = useCallback(() => { /* reserved */ }, [])
+  const handleStaffView = useCallback(() => navigate('/campus?tab=operations'), [navigate])
+
+  // Presenter shortcuts (Space/→/1-4/P/T/H/C/?). See the hook for the legend.
+  const {
+    chromeHidden, captionVisible, legendOpen, toggleLegend, closeLegend,
+  } = usePresenterMode({
+    personas,
+    currentActor,
+    switchActor,
+    currentTenant,
+    scenarioActive: demoBarActive,
+    togglePlay,
+  })
+
+  // Stop playback when a scenario ends — the bar (and its loop) is gone.
+  useEffect(() => {
+    if (!demoBarActive) setPlaying(false)
+  }, [demoBarActive])
 
   // Build nav items from me.nav (dynamic, role-aware)
   const navItems = useMemo(() => {
@@ -140,12 +138,31 @@ function AppShell() {
     saveTheme(themeChoice)
   }, [themeChoice])
 
-  // Set --demo-bar-height CSS custom property on :root
+  // Measure the DemoBar (it grows when the Director panel opens) and publish
+  // --demo-bar-height.  The global header and the rail offset themselves from
+  // --demo-bar-height + --global-header-height, so nothing overlaps.
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--demo-bar-height',
-      demoBarActive ? `${DEMO_BAR_HEIGHT}px` : '0px'
-    )
+    const root = document.documentElement
+    if (!demoBarActive) {
+      root.style.setProperty('--demo-bar-height', '0px')
+      return
+    }
+
+    const bar = document.querySelector<HTMLElement>('.demo-bar')
+    if (!bar) {
+      root.style.setProperty('--demo-bar-height', '44px')
+      return
+    }
+
+    const sync = () => {
+      root.style.setProperty('--demo-bar-height', `${bar.offsetHeight}px`)
+    }
+    sync()
+
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(sync)
+    ro.observe(bar)
+    return () => ro.disconnect()
   }, [demoBarActive])
 
   // React to OS theme changes when choice = 'system'
@@ -164,7 +181,8 @@ function AppShell() {
     ?? (location.pathname === '/privacy' ? 'Privacy'
       : location.pathname === '/inbox' ? 'Inbox'
       : location.pathname === '/trust' ? 'Trust & Quality'
-      : 'AURORA')
+      : location.pathname.startsWith('/events/') ? 'Event Spine'
+      : 'Today')
 
   function getBadge(key: string | null): number {
     if (key === 'overdueTasks') return badges.overdueTasks
@@ -173,19 +191,33 @@ function AppShell() {
   }
 
   return (
-    <div className="app-layout">
+    <div className={`app-layout${chromeHidden ? ' chrome-hidden' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
-      {/* ── Demo / Simulation bar ──────────────────────────────────────── */}
+      {/* ── Demo / Simulation bar (fixed, above the global header) ─────── */}
       {demoBarActive && simState && (
         <DemoBar
           simState={simState}
-          onAdvance={() => { /* TodayScreen polls via useNow */ }}
-          onReset={() => { /* TodayScreen polls via useNow */ }}
-          onStop={() => { /* reserved */ }}
-          onStaffView={() => navigate('/campus?tab=operations')}
+          playing={playing}
+          onPlayingChange={setPlaying}
+          onAdvance={handleAdvance}
+          onReset={handleReset}
+          onStop={handleStop}
+          onStaffView={handleStaffView}
         />
       )}
+
+      {/* ── Global demo header — visible at every width ────────────────── */}
+      <GlobalHeader
+        pageTitle={pageTitle}
+        themeChoice={themeChoice}
+        onThemeChange={setThemeChoice}
+        personas={personas}
+        currentActor={currentActor}
+        currentTenant={currentTenant}
+        onSwitchActor={switchActor}
+        simState={simState}
+      />
 
       {/* ── Desktop / tablet left rail ─────────────────────────────────── */}
       <nav className="app-rail" aria-label="Main navigation">
@@ -225,40 +257,11 @@ function AppShell() {
             <Shield size={18} aria-hidden="true" />
             <span className="rail-label">Privacy</span>
           </NavLink>
-          <ThemeControl choice={themeChoice} onChange={setThemeChoice} />
         </div>
       </nav>
 
-      {/* ── Mobile top bar ─────────────────────────────────────────────── */}
-      <header className="app-topbar" role="banner">
-        <span className="topbar-title">{pageTitle}</span>
-        <div className="topbar-actions">
-          {/* U4: Inbox bell */}
-          <InboxBell onClick={() => navigate('/inbox')} />
-          {/* U2: Tenant switcher */}
-          <TenantSwitcher />
-          {/* U1: Persona switcher */}
-          {personas.length > 0 && (
-            <PersonaSwitcher
-              personas={personas}
-              currentActor={currentActor}
-              onSwitch={switchActor}
-            />
-          )}
-          <ThemeControl choice={themeChoice} onChange={setThemeChoice} />
-          <NavLink to="/privacy" className="btn btn-ghost btn-icon" aria-label="Privacy">
-            <Shield size={17} aria-hidden="true" />
-          </NavLink>
-        </div>
-      </header>
-
       {/* ── Main content ───────────────────────────────────────────────── */}
-      <main
-        id="main-content"
-        className="app-main"
-        tabIndex={-1}
-        style={demoBarActive ? { paddingTop: `${DEMO_BAR_HEIGHT}px` } as React.CSSProperties : undefined}
-      >
+      <main id="main-content" className="app-main" tabIndex={-1}>
         <div className="app-main-inner container">
           <Routes>
             <Route path="/" element={<TodayScreen />} />
@@ -305,6 +308,13 @@ function AppShell() {
         })}
       </nav>
 
+      {/* ── Presenter aids ─────────────────────────────────────────────── */}
+      {!chromeHidden && (
+        <PresenterKeys open={legendOpen} onToggle={toggleLegend} onClose={closeLegend} />
+      )}
+      {captionVisible && <CaptionStrip simState={simState} />}
+
+      <DayOpening />
       <Toast />
     </div>
   )

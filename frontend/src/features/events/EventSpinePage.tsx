@@ -10,6 +10,9 @@ import {
 import { useIdentity } from '../../hooks/useIdentity'
 import { LoadingState } from '../../components/states/LoadingState'
 import { ErrorState } from '../../components/states/ErrorState'
+import { EventSpineViz } from '../../viz/EventSpineViz'
+import { ImpactRibbons } from '../../viz/ImpactRibbons'
+import { ReachRings } from '../../viz/ReachRings'
 import '../../components/states/states.css'
 import './EventSpinePage.css'
 
@@ -530,6 +533,11 @@ export default function EventSpinePage() {
   const { me } = useIdentity()
   const role = me?.role ?? 'student'
 
+  // "incident" is the projection-only demo id: /viz/spine|impact|reach answer
+  // for it even though there is no canonical event row, so the page renders the
+  // showpiece visuals and skips the per-event sections.
+  const isProjectionDemo = id === 'incident'
+
   const [event, setEvent]   = useState<CanonicalEvent | null>(null)
   const [reach, setReach]   = useState<ReachResponse | null>(null)
   const [thread, setThread] = useState<Thread | null>(null)
@@ -539,6 +547,15 @@ export default function EventSpinePage() {
 
   async function load() {
     if (!id) return
+    if (isProjectionDemo) {
+      setEvent(null)
+      setItems([])
+      setReach(null)
+      setThread(null)
+      setError(null)
+      setLoading(false)
+      return
+    }
     setLoading(true); setError(null)
     try {
       const [ev, wi] = await Promise.all([
@@ -559,22 +576,38 @@ export default function EventSpinePage() {
 
   useEffect(() => { load() }, [id])
 
-  if (loading) return <LoadingState message="Loading event…" />
-  if (error || !event) return <ErrorState message={error ?? 'Event not found'} onRetry={load} />
-
   return (
     <div className="es-page">
       <div className="es-back">
         <Link to="/" className="btn btn-ghost btn-sm">← Back</Link>
       </div>
-      <EventHeader event={event} />
-      <FactsTimeline event={event} />
-      <ImpactSection event={event} />
-      <WorkItemsSection items={items} />
-      <ReachMapSection reach={reach} />
-      <ThreadSection eventId={event.id} thread={thread} onRefresh={load} />
-      <ScenarioPanel event={event} role={role} />
-      <AuditSection event={event} role={role} />
+
+      {loading && !isProjectionDemo && <LoadingState message="Loading event…" />}
+      {!loading && !isProjectionDemo && (error || !event) && (
+        <ErrorState message={error ?? 'Event not found'} onRetry={load} />
+      )}
+      {!isProjectionDemo && event && <EventHeader event={event} />}
+
+      {/* Projection visuals (demo id "incident", per the showpiece contract) */}
+      <div className="es-viz-stack">
+        <EventSpineViz eventId="incident" />
+        <div className="es-viz-pair">
+          <ImpactRibbons eventId="incident" />
+          <ReachRings eventId="incident" />
+        </div>
+      </div>
+
+      {!isProjectionDemo && event && (
+        <>
+          <FactsTimeline event={event} />
+          <ImpactSection event={event} />
+          <WorkItemsSection items={items} />
+          <ReachMapSection reach={reach} />
+          <ThreadSection eventId={event.id} thread={thread} onRefresh={load} />
+          <ScenarioPanel event={event} role={role} />
+          <AuditSection event={event} role={role} />
+        </>
+      )}
     </div>
   )
 }

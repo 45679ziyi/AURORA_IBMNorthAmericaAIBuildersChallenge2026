@@ -212,3 +212,32 @@ Human review focused on:
 - Validating test logic against specification
 - Checking that edge cases (test monkeypatching, SQLite enum constraints) worked correctly
 - Verifying that no claim in the README exceeded what was actually implemented
+
+---
+
+## Showpiece pass — 26 November 2026
+
+This pass is **not** an IBM Bob session. The brief (`docs/SHOWPIECE_BRIEF.md`)
+arrived after the V4 build, and it was implemented in a separate finishing
+session. It is recorded here so the evidence file does not imply Bob shipped
+work it did not.
+
+**What was added:** the Connected Campus Day runner through the real
+workflows, the six `/viz/*` projections, five React signature visuals, the
+global demo header and session persistence, the "Day begins" opening, presenter
+mode, the "Start the day" control, and the text-sweep fixes. The detail,
+commands and honest gap list are in `docs/SHOWPIECE_IMPLEMENTATION.md`.
+
+**What was verified in that session:**
+```
+pytest -q                       489 passed, 3 skipped
+npm run type-check              0 errors
+npm run build                   ✓ built, 385.92 kB JS
+axe (1440 + 390, dark + light)  0 serious/critical on /, /facilities, /events/incident
+visual_shots.py --all-themes    66 screenshots
+```
+
+**What was not verified:** the tier-B visuals (student day timeline,
+portability wall, heatmap, why-path, AI diff, eval charts) were not built; live
+tenant switching does not restart the scenario; the `/sim` clock is global, not
+per tenant.

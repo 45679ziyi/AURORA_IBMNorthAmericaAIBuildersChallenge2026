@@ -117,9 +117,10 @@ export function minutesUntil(iso: string): number {
 }
 
 /** Time-of-day greeting based on campus timezone hour. */
-export function greeting(tz = getTz()): string {
+export function greeting(tz = getTz(), at?: Date): string {
+  const source = at ?? new Date()
   const h = parseInt(
-    new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: tz }),
+    source.toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: tz }),
     10
   )
   if (h < 12) return 'Good morning'

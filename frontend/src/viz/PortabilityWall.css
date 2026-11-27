@@ -1,0 +1,79 @@
+/* PortabilityWall — token-only colors. */
+
+.pw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+@media (max-width: 760px) {
+  .pw-grid { grid-template-columns: 1fr; }
+}
+
+.pw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--panel) 92%, var(--paper));
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.pw-card:hover { border-color: var(--dawn); }
+.pw-card:focus-visible { outline: 2px solid var(--dawn); outline-offset: 2px; }
+.pw-card-active {
+  border-color: var(--dawn);
+  background: color-mix(in srgb, var(--dawn) 10%, var(--panel));
+}
+
+.pw-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.pw-name { font-family: var(--font-display); font-weight: 700; font-size: .9rem; }
+.pw-current {
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--on-dawn);
+  background: var(--dawn);
+  border-radius: var(--r-pill);
+  padding: 2px 7px;
+}
+
+.pw-time {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.pw-tz { font-size: .72rem; color: var(--ink-muted); }
+
+.pw-mini { width: 100%; height: auto; margin-top: var(--sp-1); }
+.pw-mini-frame {
+  fill: color-mix(in srgb, var(--line) 18%, transparent);
+  stroke: color-mix(in srgb, var(--line) 60%, transparent);
+  stroke-width: 1;
+}
+.pw-dot { fill: var(--dawn); opacity: .8; }
+.pw-card:nth-child(2) .pw-dot { fill: var(--violet); }
+.pw-card:nth-child(3) .pw-dot { fill: var(--amber); }
+.pw-card:nth-child(4) .pw-dot { fill: var(--red); }
+
+.pw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--sp-2);
+  font-size: .68rem;
+  color: var(--ink-muted);
+}
+.pw-meta span {
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 1px 7px;
+}

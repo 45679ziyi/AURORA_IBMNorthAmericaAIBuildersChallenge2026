@@ -20,11 +20,47 @@ AURORA connects the signals. One event, many roles, one coherent picture.
 
 ## Screenshot strip
 
-| Student command center | Event Spine | Facilities workspace | Tenant switch |
-|---|---|---|---|
-| Two-column layout: decisions left, campus status right | One canonical ID, five role projections | Work-order queue + impact map | Pacific Demo (quarter system, LA time) |
+| Student command center (12:20) | One event, five roles |
+|---|---|
+| ![Signal flow on Today](docs/screenshots/showpiece/sbu_demo_1220_today_desktop_dark.png) | ![Event spine](docs/screenshots/showpiece/sbu_demo_1220_spine-facilities_desktop_dark.png) |
+| **Campus map (Facilities)** | **Portability: Rhine, 24-hour clock** |
+| ![Campus map](docs/screenshots/showpiece/sbu_demo_1220_facilities_desktop_dark.png) | ![Rhine at 13:35](docs/screenshots/showpiece/rhine_demo_1335_today_desktop_dark.png) |
+| **A student's day** | **Portability wall** |
+| ![A student's day](docs/screenshots/showpiece/sbu_demo_1220_day-timeline_desktop_dark.png) | ![Portability wall](docs/screenshots/showpiece/sbu_demo_1220_portability_desktop_dark.png) |
 
-*(Screenshots at `docs/screenshots/`)*
+*All screenshots are captured from the real app with `frontend/scripts/visual_shots.py` (66 images: 60 scene/viewport/theme shots + 6 element details into `docs/screenshots/showpiece/`).*
+
+---
+
+## Showpiece visuals (computed, not staged)
+
+Five signature visuals are now part of the app. Every one is drawn from a
+server-side projection at the current virtual time; no visual imports a
+fixture, and each carries a visible `SIMULATION` label.
+
+| # | Visual | Where | API |
+|---|---|---|---|
+| 1 | **Signal flow** — 9 feeds, the AURORA ring, three outcome buckets, KPI strip | Today | `GET /viz/flow` |
+| 2 | **Campus map** — padded footprint, walking minutes, incident ripples, Wi-Fi zone, rain, the student's route, room-move arrow | Today, Facilities | `GET /viz/map` |
+| 3 | **Event spine** — five role lanes, one denied approval, resolution | Event Spine | `GET /viz/spine/{event}` |
+| 4 | **Impact ribbons** — incident → sections → outcomes, ribbon height = headcount | Event Spine | `GET /viz/impact/{event}` |
+| 5 | **Reach rings** — notified / acknowledged per role, small counts shown as `<5` | Event Spine | `GET /viz/reach/{event}` |
+| 6 | **A student's day** — classes, automatic study blocks, the moved Career Fair, the conflict hatch and the one workable window | Today | `GET /viz/day` |
+| 7 | **Portability wall** — four universities at the same instant, each with its own clock, term, credit unit and campus shape | Trust & Quality | `GET /viz/portability` |
+
+A **Measured quality** panel on Trust & Quality draws every evaluation suite as
+a bar against its threshold (with "not run" kept honest).
+
+The projections are authorization-aware: Facilities and IT see role labels and
+counts, never person names; any count below the tenant's `min_cell_size`
+renders as `"<5"`. The app also has a once-per-session **"Day begins"** opening
+and a **presenter mode** (`Space`, `→`, `1`–`4`, `P`, `T`, `H`, `C`, `?`).
+
+The design specification and the interactive reference live in
+[`docs/SHOWPIECE_BRIEF.md`](docs/SHOWPIECE_BRIEF.md) and
+[`docs/reference/aurora_visual_reference.html`](docs/reference/aurora_visual_reference.html).
+What was built, how it was verified, and what remains is in
+[`docs/SHOWPIECE_IMPLEMENTATION.md`](docs/SHOWPIECE_IMPLEMENTATION.md).
 
 ---
 
@@ -172,11 +208,16 @@ Open **http://localhost:5173**
 
 ## The Connected Campus Day (3-minute demo)
 
-1. **The problem** — Student command center, five systems, one integrator.
-2. **One event, many roles** — Enable autopilot. At the cooling fault, open the **Event Spine**. One canonical ID: Facilities sees the work order, Faculty see teaching impact, AcadOps sees the approval queue, students see status and counts.
-3. **A real decision** — Take over as Morgan (Facilities). Propose the room change. Try to approve as Morgan: **denied** with the reason code. Switch to Taylor (AcadOps), approve with rationale. Watch the room change land in Student and Faculty views.
-4. **Quiet by design** — Wi-Fi event: only section 2 notified, two signals filtered with reasons. Alex's report joins the same event.
-5. **Portable** — Switch to Pacific Demo (quarter system, Los Angeles time). Replay. Switch to Rhine (24-hour clock, ECTS). Same build, different pack.
+Start it with `POST /sim/start {"scenario_id":"connected_campus_day"}` (the
+Demo bar/Play also advances it for any loaded tenant). The tenant pack timeline
+runs through the real workflows — canonical events, work items, notifications
+and entity-graph room updates — not a seed script.
+
+1. **The problem** — Student command center: nine feeds, one student, one day. The **signal flow** shows 11 processed / 2 decisions / 8 handled / 1 filtered at 12:20.
+2. **The campus is connected** — The **campus map** draws the cooling fault on JAV LH1, the Wi-Fi zone, the student's route and the room-move arrow.
+3. **One event, many roles** — Open the **Event Spine**. Facilities proposes the room move, tries to approve it, and is **denied** by policy. Switch to Taylor (AcadOps) and approve. The impact ribbon turns green; the reach rings fill.
+4. **Every role receives what the story says** — Facilities, both instructors, AcadOps, IT and the affected students have engine-produced work items or inbox messages; Dana has none at any checkpoint.
+5. **Portable** — Switch to Rhine Demo: 24-hour clock, Berlin time, ECTS, different names, same day from the same pack-driven projections.
 6. **Trusted** — Trust & Quality screen: 300/300 auth cases, 0/20 injections, determinism verified.
 
 ---
@@ -185,10 +226,11 @@ Open **http://localhost:5173**
 
 | Command | Purpose |
 |---|---|
-| `cd backend && pytest -v` | All 332 tests |
+| `cd backend && pytest -v` | All 489 tests (3 skipped) |
 | `cd backend && python -m evals.run --all` | Regenerate eval report |
 | `cd frontend && npm run type-check` | TypeScript: 0 errors |
 | `cd frontend && npm run build` | Production build |
+| `cd frontend && python3 scripts/visual_shots.py --all-themes` | 60 showpiece screenshots into `docs/screenshots/showpiece/` |
 | `cd backend && python -m app.cli tenant list` | List active tenants |
 | `cd backend && python -m app.cli tenant validate sample-data/tenants/*.pack.json` | Validate all packs |
 
@@ -231,6 +273,8 @@ Open **http://localhost:5173**
 | [`docs/SUBMISSION/PROJECT_PAGE.md`](docs/SUBMISSION/PROJECT_PAGE.md) | Standalone project page |
 | [`docs/SUBMISSION/DEMO_SCRIPT_3MIN.md`](docs/SUBMISSION/DEMO_SCRIPT_3MIN.md) | Narrated 3-minute demo script |
 | [`docs/SUBMISSION/SLIDES_OUTLINE.md`](docs/SUBMISSION/SLIDES_OUTLINE.md) | 8–10 slide outline |
+| [`docs/SHOWPIECE_IMPLEMENTATION.md`](docs/SHOWPIECE_IMPLEMENTATION.md) | What was built, verified and left open in the showpiece pass |
+| [`docs/RECORDING_NOTES.md`](docs/RECORDING_NOTES.md) | Presenter keys, reset/replay, pre-flight checklist |
 
 ---
 

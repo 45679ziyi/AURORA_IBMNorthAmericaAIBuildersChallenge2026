@@ -18,6 +18,13 @@ export interface DemoBarProps {
   onReset: () => void
   onStop: () => void
   onStaffView: () => void
+  /**
+   * Optional controlled playback state.  App owns the state so presenter mode
+   * (Space) can toggle the same auto-advance loop the Play button drives.
+   * When omitted, DemoBar falls back to its own internal state.
+   */
+  playing?: boolean
+  onPlayingChange?: (playing: boolean) => void
 }
 
 function formatVirtualTime(iso: string): string {
@@ -33,8 +40,11 @@ function formatVirtualTime(iso: string): string {
   })
 }
 
-export function DemoBar({ simState, onAdvance, onReset, onStop: _onStop, onStaffView }: DemoBarProps) {
-  const [playing, setPlaying] = useState(false)
+export function DemoBar({
+  simState, onAdvance, onReset, onStop: _onStop, onStaffView,
+  playing: playingProp, onPlayingChange,
+}: DemoBarProps) {
+  const [internalPlaying, setInternalPlaying] = useState(false)
   const [speedIdx, setSpeedIdx] = useState(0)
   const [speedOpen, setSpeedOpen] = useState(false)
   const [directorOpen, setDirectorOpen] = useState(false)
@@ -43,6 +53,15 @@ export function DemoBar({ simState, onAdvance, onReset, onStop: _onStop, onStaff
   const [takingOver, setTakingOver] = useState(false)
   const speedRef = useRef<HTMLDivElement>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const controlled = playingProp !== undefined
+  const playing = controlled ? playingProp : internalPlaying
+
+  const setPlaying = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    const value = typeof next === 'function' ? next(playing) : next
+    if (controlled) onPlayingChange?.(value)
+    else setInternalPlaying(value)
+  }, [controlled, onPlayingChange, playing])
 
   const currentSpeed = SPEED_OPTIONS[speedIdx]
 

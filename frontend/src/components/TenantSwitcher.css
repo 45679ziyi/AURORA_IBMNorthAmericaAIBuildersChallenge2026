@@ -6,61 +6,81 @@
 .tenant-switcher-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--text-muted, #57606a);
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border, #e5e7eb);
-  background: var(--surface, #f7f8fa);
+  gap: var(--sp-1);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--line) 22%, var(--panel));
   cursor: pointer;
   white-space: nowrap;
+  max-width: 220px;
 }
 
 .tenant-switcher-btn:hover {
-  background: var(--surface-hover, #eef0f3);
+  background: color-mix(in srgb, var(--line) 40%, var(--panel));
+  color: var(--ink);
 }
 
 .tenant-switcher-label {
-  max-width: 140px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tenant-chevron-open {
+  transform: rotate(180deg);
 }
 
 .tenant-switcher-menu {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
-  z-index: 200;
-  background: var(--bg, #ffffff);
-  border: 1px solid var(--border, #e5e7eb);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  z-index: 1000;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
   list-style: none;
   margin: 0;
-  padding: 4px 0;
-  min-width: 180px;
+  padding: var(--sp-1) 0;
+  min-width: 210px;
 }
 
 .tenant-switcher-item {
-  padding: 8px 14px;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 0.82rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--ink);
   cursor: pointer;
-  color: var(--text, #1f2328);
 }
 
 .tenant-switcher-item:hover {
-  background: var(--surface, #f7f8fa);
+  background: color-mix(in srgb, var(--dawn) 8%, var(--panel));
 }
 
 .tenant-switcher-item-active {
   font-weight: 600;
-  color: var(--accent, #3b82d4);
+  color: var(--dawn);
+}
+
+.tenant-switcher-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tenant-switcher-default {
-  font-size: 11px;
-  color: var(--text-muted, #57606a);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
   font-weight: 400;
 }

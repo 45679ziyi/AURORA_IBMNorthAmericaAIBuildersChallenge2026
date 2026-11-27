@@ -1,0 +1,219 @@
+"""Showpiece visual projections and the Connected Campus Day runner.
+
+These tests run against a real tenant pack (no mocks of the projection code)
+and pin the numbers the reference visual shows:
+  - sbu_demo at 12:20: 11 processed / 2 decisions / 8 handled / 1 filtered
+  - rhine_demo at 13:35: 13 / 2 / 9 / 2
+  - the Room reassignment denial is policy-driven, and facilities never sees a
+    person name in the spine projection.
+"""
+from __future__ import annotations
+
+import json
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pytz
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+
+from app.core.tenancy import ActorContext
+from app.models.models import Base, Person, SimState, TenantConfig
+from app.services.campus import viz as viz_service
+from app.services.campus.day_runner import run_day_steps
+
+_PACK_DIR = Path(__file__).parents[2] / "sample-data" / "tenants"
+_ANCHOR = date(2026, 12, 1)
+
+
+def _pack(name: str) -> dict:
+    return json.loads((_PACK_DIR / f"{name}.pack.json").read_text())
+
+
+def _seed_tenant(db, name: str) -> dict:
+    pack = _pack(name)
+    t = pack["tenant"]
+    extra = {k: v for k, v in t.items()}
+    extra["viz"] = {
+        "buildings": pack.get("buildings", []),
+        "walking_minutes": pack.get("walking_minutes", {}),
+        "covered_routes": pack.get("covered_routes", []),
+        "sections": pack.get("sections", []),
+        "rooms": pack.get("rooms", []),
+        "campus": pack.get("campuses", []),
+        "scenario": pack.get("scenario", {}),
+        "campus_events": pack.get("campus_events", []),
+    }
+    db.add(TenantConfig(
+        tenant_id=t["id"],
+        timezone=t["timezone"],
+        clock=t.get("clock", "12h"),
+        week_start=t.get("week_start", "sunday"),
+        credit_unit=t.get("credit_unit", "credits"),
+        role_vocabulary=json.dumps(t.get("role_vocabulary", {})),
+        min_cell_size=5,
+        extra_json=json.dumps(extra),
+    ))
+    # Personas and the expected audience members must exist for role labels.
+    people = pack.get("people", {})
+    seen = set()
+    for group in ("faculty", "staff", "students"):
+        for p in people.get(group, []):
+            if p["id"] in seen:
+                continue
+            seen.add(p["id"])
+            db.add(Person(id=p["id"], display_name=p.get("display", p["id"]),
+                          role=p.get("role", group.rstrip("s"))))
+    for key, ps in (pack.get("personas") or {}).items():
+        pid = ps.get("person_id", key)
+        if pid not in seen:
+            seen.add(pid)
+            db.add(Person(id=pid, display_name=ps.get("display", key),
+                          role=ps.get("role", "student")))
+        if key != pid:
+            db.add(Person(id=key, display_name=ps.get("display", key),
+                          role=ps.get("role", "student")))
+    db.add(SimState(id=1, mode="scenario", scenario_id="connected_campus_day",
+                    anchor_date=_ANCHOR.isoformat(), virtual_now=None))
+    db.commit()
+    return pack
+
+
+@pytest.fixture()
+def session():
+    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    Base.metadata.create_all(bind=engine)
+    with engine.connect() as conn:
+        conn.execute(text(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_chunks_fts "
+            "USING fts5(chunk_id UNINDEXED, text, tokenize='porter unicode61')"
+        ))
+        conn.commit()
+    SL = sessionmaker(bind=engine)
+    db = SL()
+    try:
+        yield db
+    finally:
+        db.close()
+        engine.dispose()
+
+
+def test_flow_counts_match_the_reference(session):
+    _seed_tenant(session, "sbu_demo")
+    ctx = viz_service.load_day(session, at="12:20")
+    data = viz_service.flow(ctx)
+    assert data["counts"] == {"processed": 11, "decision": 2, "handled": 8, "filtered": 1}
+    assert data["now"] == "12:20"
+    assert {s["outcome"] for s in data["signals"]} == {"decision", "handled", "filtered"}
+
+
+def test_flow_counts_for_rhine_at_1335(session):
+    _seed_tenant(session, "rhine_demo")
+    ctx = viz_service.load_day(session, at="13:35")
+    data = viz_service.flow(ctx)
+    assert data["counts"] == {"processed": 13, "decision": 2, "handled": 9, "filtered": 2}
+
+
+def test_map_incident_then_resolved_room(session):
+    _seed_tenant(session, "sbu_demo")
+    during = viz_service.map_view(viz_service.load_day(session, at="10:10"))
+    assert during["incident"]["state"] == "active"
+    assert during["sections"]["s1"]["room"] == "JAV LH1"
+    after = viz_service.map_view(viz_service.load_day(session, at="12:20"))
+    assert after["incident"]["state"] == "resolved"
+    assert after["sections"]["s2"]["room"] == "CS LH2"
+    assert after["move"]["state"] == "applied"
+
+
+def test_spine_has_policy_denial_and_staff_projection(session):
+    _seed_tenant(session, "sbu_demo")
+    ctx = viz_service.load_day(session, at="10:30")
+    staff = viz_service.spine(ctx, "incident", ActorContext("facilities_morgan", "facilities", "sbu_demo"))
+    assert staff["denied"][0]["reason_code"] == "POLICY_ROOM_REASSIGN_APPROVER"
+    assert staff["status"] == "in progress"
+    # Facilities sees counts only: no person names leak into the lane chips.
+    subs = " ".join(n["sub"] for n in staff["nodes"])
+    assert "Morgan" not in subs
+    assert "Taylor" not in subs
+
+    student = viz_service.spine(ctx, "incident", ActorContext("student_alex", "student", "sbu_demo"))
+    assert any("Taylor" in n["sub"] for n in student["nodes"])
+
+
+def test_impact_total_and_suppression(session):
+    _seed_tenant(session, "sbu_demo")
+    ctx = viz_service.load_day(session, at="12:20")
+    impact = viz_service.impact(ctx, "incident")
+    assert impact["total"] == 168
+    assert impact["outcomes"][1]["state"] == "applied"
+    reach = viz_service.reach(ctx, "incident", ActorContext("student_alex", "student", "sbu_demo"))
+    small = [r for r in reach["rows"] if r["role"] in ("Faculty", "Facilities", "Academic Operations")]
+    assert all(r["count"] == "<5" and r["suppressed"] for r in small)
+    students = next(r for r in reach["rows"] if r["role"] == "Students")
+    assert students["count"] == 19
+
+
+def test_day_runner_produces_cross_role_content(session, monkeypatch):
+    """Facilities, AcadOps, Faculty, IT and affected students all receive
+    engine-produced records; Dana receives none."""
+    pack = _seed_tenant(session, "sbu_demo")
+    from app.services.campus.scenario import load_day_scenario
+
+    scenario = load_day_scenario(session)
+    tz = pytz.timezone(pack["tenant"]["timezone"])
+    # Advance through the afternoon so every step has fired.
+    run_day_steps(session, scenario, _ANCHOR, tz, datetime(2026, 12, 1, 23, 0, tzinfo=timezone.utc))
+
+    from app.models.models import Notification, WorkItem
+
+    notif = {n.recipient_person_id for n in session.query(Notification).all()}
+    work = {w.owner_person_id for w in session.query(WorkItem).all()}
+    assert "facilities_morgan" in notif
+    assert "acadops_taylor" in notif
+    assert "faculty_jordan" in notif
+    assert "it_casey" in notif
+    assert "student_alex" in notif
+    assert "student_dana" not in notif
+    assert "facilities_morgan" in work
+    # Academic Operations owns no work item row, but the room reassignment is
+    # in their scope and their decision is recorded as a transition.
+    assert any(w.workflow_type == "room_reassignment" for w in session.query(WorkItem).all())
+    from app.models.models import WorkItemTransition
+    approvers = {t.actor_id for t in session.query(WorkItemTransition).all()}
+    assert "acadops_taylor" in approvers
+
+    # The incident is resolved by the approval and the reassignment applied.
+    statuses = {(w.workflow_type, w.status) for w in session.query(WorkItem).all()}
+    assert ("incident_response", "resolved") in statuses
+    assert ("room_reassignment", "applied") in statuses
+
+
+def test_calendar_event_times_serialize_with_utc_offset():
+    """SQLite stores naive datetimes; the API must not hand the browser a
+    timestamp that JavaScript will reinterpret in the viewer's local zone."""
+    from app.schemas.schemas import CalendarEventRead
+
+    read = CalendarEventRead(
+        id="e1", user_id="u1", title="CSE 214", description=None,
+        start_at_utc=datetime(2026, 12, 1, 15, 0),
+        end_at_utc=datetime(2026, 12, 1, 16, 20),
+        location_text="JAV LH1", event_type="class", source_type="scenario",
+        source_reference="c-s1",
+        last_synced_at=datetime(2026, 12, 1, 12, 0),
+    )
+    dumped = read.model_dump(mode="json")
+    assert dumped["start_at_utc"].endswith("+00:00")
+    assert dumped["end_at_utc"].endswith("+00:00")
+
+
+def test_day_view_classes_blocks_and_conflict(session):
+    _seed_tenant(session, "sbu_demo")
+    ctx = viz_service.load_day(session, at="12:20")
+    day = viz_service.day_view(ctx)
+    assert [c["label"] for c in day["classes"]] == ["CSE 214", "MAT 203", "CSE 316"]
+    assert day["classes"][1]["room"] == "CS LH2"
+    assert len(day["blocks"]) >= 1
+    assert day["window"] is not None
+    assert day["conflict"] is not None
+    assert day["deadline"]["time"] == "23:59"

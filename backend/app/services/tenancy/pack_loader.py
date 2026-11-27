@@ -408,6 +408,24 @@ def _load_entities(db: Session, pack: dict) -> None:
 
     # ── TenantConfig ──────────────────────────────────────────────────────────
     db.query(TenantConfig).delete()
+    extra = {k: v for k, v in t.items()
+             if k not in ("id", "name", "timezone", "clock", "week_start",
+                          "course_code_format", "room_code_format",
+                          "credit_unit", "role_vocabulary", "data_origin")}
+    # Deterministic day projection config for GET /viz/*.  Building coordinates,
+    # walking minutes and the Connected Campus Day timeline are tenant
+    # configuration (data), not screen fixtures: the visuals are computed from
+    # this config at the current virtual time.
+    extra["viz"] = {
+        "buildings": pack.get("buildings", []),
+        "walking_minutes": pack.get("walking_minutes", {}),
+        "covered_routes": pack.get("covered_routes", []),
+        "sections": pack.get("sections", []),
+        "rooms": pack.get("rooms", []),
+        "campus": pack.get("campuses", []),
+        "scenario": pack.get("scenario", {}),
+        "campus_events": pack.get("campus_events", []),
+    }
     db.add(TenantConfig(
         tenant_id=t["id"],
         timezone=t["timezone"],
@@ -418,10 +436,7 @@ def _load_entities(db: Session, pack: dict) -> None:
         credit_unit=t.get("credit_unit", "credits"),
         role_vocabulary=json.dumps(t.get("role_vocabulary", {})),
         min_cell_size=5,
-        extra_json=json.dumps({k: v for k, v in t.items()
-                               if k not in ("id", "name", "timezone", "clock", "week_start",
-                                            "course_code_format", "room_code_format",
-                                            "credit_unit", "role_vocabulary", "data_origin")}),
+        extra_json=json.dumps(extra),
     ))
 
     # ── People ────────────────────────────────────────────────────────────────

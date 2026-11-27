@@ -1,12 +1,23 @@
 .facilities-screen { max-width: 1200px; }
-.facilities-layout { display: grid; grid-template-columns: 1fr 400px; gap: var(--sp-6); align-items: start; }
-@media (max-width: 900px) { .facilities-layout { grid-template-columns: 1fr; } }
+.facilities-map-top { margin-bottom: var(--sp-6); }
+.facilities-layout { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); align-items: start; }
 
 .facilities-queue { min-width: 0; }
-.facilities-map-col { position: sticky; top: calc(var(--demo-bar-height, 0px) + var(--sp-4)); }
 
 .fac-item-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.fac-item { padding: var(--sp-3) var(--sp-4); cursor: pointer; transition: border-color .15s; }
+.fac-item { padding: var(--sp-3) var(--sp-4); transition: border-color .15s; }
+.fac-item-head {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fac-item-head:focus-visible { outline: 2px solid var(--dawn); outline-offset: 4px; border-radius: var(--r-sm); }
 .fac-item:hover, .fac-item-selected { border-color: var(--dawn); }
 .fac-item-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .fac-item-meta { display: flex; flex-direction: column; gap: 2px; }
@@ -17,8 +28,8 @@
 .fac-event-link:hover { text-decoration: underline; }
 
 .fac-status { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap; }
-.status-green  { background: color-mix(in srgb, green 12%, var(--paper)); color: darkgreen; }
-.status-yellow { background: color-mix(in srgb, #f5c518 15%, var(--paper)); color: #8a6800; }
+.status-green  { background: color-mix(in srgb, var(--dawn) 14%, var(--paper)); color: var(--dawn); }
+.status-yellow { background: color-mix(in srgb, var(--amber) 16%, var(--paper)); color: var(--amber); }
 .status-blue   { background: color-mix(in srgb, var(--dawn) 12%, var(--paper)); color: var(--dawn); }
 
 .fac-triage-panel { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }

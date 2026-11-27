@@ -32,8 +32,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   })
   if (!res.ok) {
-    const detail = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(detail.detail ?? `HTTP ${res.status}`)
+    const body = await res.json().catch(() => ({ detail: res.statusText }))
+    // FastAPI often returns {detail:{reason_code,message}} for policy denials.
+    const d = body?.detail
+    const message = typeof d === 'string'
+      ? d
+      : d && typeof d === 'object' && typeof d.message === 'string'
+        ? d.message
+        : `HTTP ${res.status}`
+    throw new Error(message)
   }
   return res.json() as Promise<T>
 }

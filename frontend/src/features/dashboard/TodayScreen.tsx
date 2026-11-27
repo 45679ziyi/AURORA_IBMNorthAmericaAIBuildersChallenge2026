@@ -21,7 +21,11 @@ import {
   minutesIntoDay, CAMPUS_TZ, dayKey,
 } from '../../lib/time'
 import { useNow } from '../../hooks/useNow'
+import { useIdentity } from '../../hooks/useIdentity'
 import { AutonomySheet } from './AutonomySheet'
+import { SignalFlow } from '../../viz/SignalFlow'
+import { CampusMapViz } from '../../viz/CampusMapViz'
+import { DayTimeline } from '../../viz/DayTimeline'
 
 // ── Human-readable action descriptions ───────────────────────────────────────
 function describeAction(action: Move['actions'][number]): string {
@@ -617,11 +621,13 @@ export default function TodayScreen() {
   const { showToast } = useToast()
   const { refresh: refreshBadges } = useBadges()
   const { now, simState } = useNow()
+  const { currentActor } = useIdentity()
 
   const simMode = simState?.mode === 'scenario'
 
   const load = useCallback(() => {
     setLoading(true)
+    setError(null)
     Promise.all([
       getEvents(), getTasks(), getAnnouncements(),
       getMoves(), getHandledMoves(),
@@ -640,7 +646,7 @@ export default function TodayScreen() {
       .catch(e => { setError(String(e)); setLoading(false) })
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load, currentActor])
 
   async function handleMarkDone(task: Task) {
     const newStatus = task.status === 'done' ? 'todo' : 'done'
@@ -689,12 +695,17 @@ export default function TodayScreen() {
     setFeedOpen(true)
   }
 
-  if (error) return (
-    <ErrorState
-      message="Couldn't load today's data. Check that the backend is running on port 8000, then try again."
-      onRetry={load}
-    />
-  )
+  if (error) {
+    const permissionError = /Only student|PERSONAL_DATA|may not perform/i.test(error)
+    return (
+      <ErrorState
+        message={permissionError
+          ? 'Today is the student command center. Switch to Alex (Student) in the demo header to open it.'
+          : `Couldn't load today's data. ${error}`}
+        onRetry={load}
+      />
+    )
+  }
 
   const todayKey = dayKey(now)
   const nowMs = now.getTime()
@@ -808,7 +819,7 @@ export default function TodayScreen() {
       {/* Header — full width */}
       <div className="today-header">
         <div>
-          <h1 className="today-greeting">{greeting()}</h1>
+          <h1 className="today-greeting">{greeting(undefined, now)}</h1>
           <p className="text-muted">{dateStr}</p>
         </div>
         <div className="today-actions">
@@ -843,6 +854,10 @@ export default function TodayScreen() {
       {/* Now/Next band — full width */}
       {!loading && <NowNextBand events={todayEvents} tasks={tasks} now={now} />}
 
+      {/* Signature visuals — the simulated day, full width */}
+      <SignalFlow />
+      <CampusMapViz />
+
       {/*
         D6 fix: two-column command center at ≥1024 px.
         Left column: timeline.  Right column: decisions + handled.
@@ -852,7 +867,7 @@ export default function TodayScreen() {
         {/* Left: Timeline */}
         <div className="today-col-timeline">
           <section aria-labelledby="today-timeline-heading" className="today-section">
-            <h2 id="today-timeline-heading">Today's Timeline</h2>
+            <h2 id="today-timeline-heading">Today's schedule</h2>
             {loading
               ? <SkeletonList count={2} lines={3} />
               : timelineItems.length === 0
@@ -945,6 +960,9 @@ export default function TodayScreen() {
           )}
         </div>
       </div>
+
+      {/* Signature visual 6 — the student's day, full width */}
+      <DayTimeline />
 
       {/* Sources strip — full width */}
       {!loading && (

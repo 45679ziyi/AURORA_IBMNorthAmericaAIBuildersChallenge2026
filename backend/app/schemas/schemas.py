@@ -1,9 +1,9 @@
 """Pydantic schemas for AURORA API request/response validation."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Literal, Optional
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, field_serializer
 
 
 # ─── Common ──────────────────────────────────────────────────────────────────
@@ -67,6 +67,18 @@ class CalendarEventRead(BaseModel):
     last_synced_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_serializer("start_at_utc", "end_at_utc", "last_synced_at")
+    def _serialize_utc(self, value: datetime) -> str:
+        """Always emit an explicit UTC offset.
+
+        SQLite stores naive datetimes; without this, the browser parses
+        ``2026-12-01T19:00:00`` as *local* time and every timetable shifts by
+        the viewer's offset.
+        """
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.isoformat()
 
 
 class ICSImportResponse(BaseModel):

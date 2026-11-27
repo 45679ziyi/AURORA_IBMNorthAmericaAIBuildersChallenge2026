@@ -3,6 +3,8 @@ import { getTrustQuality, type TrustQuality } from '../../api/client'
 import { LoadingState } from '../../components/states/LoadingState'
 import { ErrorState } from '../../components/states/ErrorState'
 import '../../components/states/states.css'
+import { PortabilityWall } from '../../viz/PortabilityWall'
+import { EvalBars } from './EvalBars'
 import './TrustQualityScreen.css'
 
 type SuiteStatus = 'pass' | 'warn' | 'fail' | 'not_run'
@@ -158,6 +160,8 @@ export default function TrustQualityScreen() {
         <span className="tq-run-hint">Run: <code>python -m evals.run --all</code> to refresh</span>
       </div>
 
+      <EvalBars data={data} />
+
       <table className="tq-table">
         <thead>
           <tr>
@@ -178,6 +182,8 @@ export default function TrustQualityScreen() {
           ))}
         </tbody>
       </table>
+
+      <PortabilityWall />
 
       <div className="tq-note">
         <p>

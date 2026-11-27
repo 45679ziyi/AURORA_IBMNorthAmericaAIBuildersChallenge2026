@@ -28,6 +28,7 @@ from app.api.v1 import (
     course_updates,
     trust,
     scenarios,
+    viz,
 )
 
 api_router = APIRouter()
@@ -59,3 +60,4 @@ api_router.include_router(campus.router, tags=["campus"])                       
 api_router.include_router(course_updates.router, prefix="/course-updates", tags=["course-updates"])  # U5-5
 api_router.include_router(trust.router, prefix="/trust", tags=["trust"])          # U6-6
 api_router.include_router(scenarios.router, prefix="/scenarios", tags=["scenarios"])  # V4-05
+api_router.include_router(viz.router, prefix="/viz", tags=["viz"])  # S1

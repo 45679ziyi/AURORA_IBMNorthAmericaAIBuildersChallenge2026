@@ -609,3 +609,89 @@ Running determinism eval…          identical_hashes=True
 - **Playwright / ui_check:** Playwright is not installed in this build environment. `npm run ui-check` and `npm run demo-shots` require `pip install playwright && playwright install chromium` and must be run manually.
 - **Visual screenshots:** Font rendering, animation timing, and layout on physical devices were not captured in this session.
 - **Watsonx integration:** No watsonx API key is available. The watsonx path was code-reviewed but not executed against a live endpoint.
+
+---
+
+## Showpiece pass (26 November 2026)
+
+Source: `docs/SHOWPIECE_BRIEF.md` and `docs/BOB_PROMPTS_SHOWPIECE.md`, applied to
+the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
+
+### Delivered
+
+- **Pack-day runner.** `POST /sim/start {"scenario_id":"connected_campus_day"}`
+  now resolves the tenant pack scenario and executes its timeline through the
+  real canonical-event / workflow / notification / entity-graph services
+  (`backend/app/services/campus/day_runner.py`). The old seed script is not on
+  the demo path.
+- **Cross-role content.** At 10:40 and 12:20 on `sbu_demo`: Facilities,
+  Academic Operations, both instructors, IT and the affected students have
+  engine-produced work items or inbox rows; Dana has none.
+- **Reachability.** Persona switcher, tenant switcher, Inbox bell, demo clock
+  and the explicit `DEMO PERSONA, NOT AUTHENTICATION` chip are in a global
+  header at every width; tenant/persona persist in `sessionStorage`; the rail
+  starts below the header and below the demo bar.
+- **Visual API.** `GET /viz/flow`, `/viz/map`, `/viz/spine/{event}`,
+  `/viz/impact/{event}`, `/viz/reach/{event}`, `/viz/portability` — server-side,
+  role-projected, small-count suppressed.
+- **Five signature visuals** in React: Signal flow, Campus map, Event spine,
+  Impact ribbons, Reach rings, each with `role="img"`, a computed aria label, a
+  visually hidden data table, loading/error states and reduced-motion support.
+- **"Day begins" opening** (once per session, skippable) and **presenter mode**
+  (`Space`, `→`, `1`–`4`, `P`, `T`, `H`, `C`, `?`).
+- **"Start the day"** control in the global header; previously the signature
+  scenario could only be started from the API.
+- **Text sweep fixes:** structured API errors no longer render
+  `[object Object]`; inbox "why" paths show a human relationship label and the
+  human sentence, never `svc-wifi` / `team-acadops`; the facilities queue uses
+  a real button (no nested interactive control).
+- **Screenshots.** `frontend/scripts/visual_shots.py --all-themes` writes 60
+  images (15 scene/viewport/theme combinations × 2 viewports × 2 themes = 60) to
+  `docs/screenshots/showpiece/`.
+
+### Commands and real results
+
+```
+cd backend && source .venv/bin/activate && python -m pytest -q
+489 passed, 3 skipped, 3 warnings in 30.80s
+
+cd frontend && npm run type-check
+tsc --noEmit   # exit 0, 0 errors
+
+cd frontend && npm run build
+✓ 2162 modules transformed
+dist/assets/index-BNrWJt2D.js   386.14 kB │ gzip: 113.89 kB
+✓ built in 1.40s
+
+cd frontend && python3 scripts/visual_shots.py --all-themes
+wrote 66 screenshots to docs/screenshots/showpiece
+```
+
+Axe (WCAG 2 A/AA, serious + critical) on `/`, `/trust`, `/facilities` and
+`/events/incident` at 1440 and 390, dark and light: **0 violations**, 0
+horizontal overflow.
+
+### Second pass (same day): all seven visuals
+
+- **Visual 6 — A student's day.** `GET /viz/day` projects classes, automatic
+  study blocks, the moved Career Fair, the conflict hatch and the one workable
+  window from the planner + scenario. `DayTimeline` draws it full width on
+  Today; the scroll region is keyboard focusable.
+- **Visual 7 — Portability wall.** `PortabilityWall` shows all four tenants at
+  the same instant with local time, clock format, term, credit unit and a mini
+  campus shape. Clicking a card switches tenant and carries the story time.
+- **Evaluation bars.** `EvalBars` on Trust & Quality draws every suite against
+  its threshold, with "not run" kept honest.
+- **Live tenant replay.** Switching tenant from the header or the wall starts
+  the same Connected Campus Day in the new tenant at the same local story time.
+- **Phone Signal flow.** Feeds above, three buckets below, KPI strip; the
+  desktop SVG is hidden at ≤640 px.
+
+### Not done / not verified
+
+The operations heatmap, why-path graph and AI-verification diff (extra
+Section 6 suggestions) are not built. The `/sim` advance clock is
+process-global; one process runs one virtual clock at a time. The Event Spine
+still uses the scenario id `incident` for the demo; a canonical DB id falls
+back to it. These are listed with detail in
+`docs/SHOWPIECE_IMPLEMENTATION.md` §6.

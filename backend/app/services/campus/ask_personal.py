@@ -95,9 +95,9 @@ def _get_scenario(db: Session) -> Optional[dict]:
     state = _get_sim_state(db)
     if state is None or state.mode != "scenario" or not state.scenario_id:
         return None
-    from app.services.campus.scenario import load_scenario
+    from app.services.campus.scenario import resolve_scenario
     try:
-        return load_scenario(state.scenario_id)
+        return resolve_scenario(db, state.scenario_id)
     except FileNotFoundError:
         return None
 

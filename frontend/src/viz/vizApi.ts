@@ -1,0 +1,73 @@
+/** Typed fetch helpers for the /viz/* projection endpoints. */
+import { useEffect, useRef, useState } from 'react'
+import { getDemoActor, getDemoTenant } from '../api/client'
+import type {
+  FlowData, MapData, SpineData, ImpactData, ReachData, PortabilityData, DayData,
+} from './types'
+
+const BASE = '/api/v1'
+
+async function vizFetch<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Demo-Tenant': getDemoTenant(),
+      'X-Demo-Actor': getDemoActor(),
+    },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }))
+    const d = body?.detail
+    const message = typeof d === 'string'
+      ? d
+      : d && typeof d === 'object' && typeof d.message === 'string'
+        ? d.message
+        : `HTTP ${res.status}`
+    throw new Error(message)
+  }
+  return res.json() as Promise<T>
+}
+
+export const getVizFlow = () => vizFetch<FlowData>('/viz/flow')
+export const getVizMap = () => vizFetch<MapData>('/viz/map')
+export const getVizSpine = (eventId: string) =>
+  vizFetch<SpineData>(`/viz/spine/${encodeURIComponent(eventId)}`)
+export const getVizImpact = (eventId: string) =>
+  vizFetch<ImpactData>(`/viz/impact/${encodeURIComponent(eventId)}`)
+export const getVizReach = (eventId: string) =>
+  vizFetch<ReachData>(`/viz/reach/${encodeURIComponent(eventId)}`)
+export const getVizPortability = () => vizFetch<PortabilityData>('/viz/portability')
+export const getVizDay = () => vizFetch<DayData>('/viz/day')
+
+export interface VizState<T> {
+  data: T | null
+  loading: boolean
+  error: string | null
+}
+
+/**
+ * Fetch a projection and refetch whenever `refreshKey` changes (the virtual
+ * clock or the current persona/tenant).  `loader` must be stable or inline —
+ * it is re-created on each render, so the effect keys off `refreshKey` only.
+ */
+export function useViz<T>(
+  loader: () => Promise<T>,
+  refreshKey: string | number = 0,
+): VizState<T> {
+  const [state, setState] = useState<VizState<T>>({ data: null, loading: true, error: null })
+  const loaderRef = useRef(loader)
+  loaderRef.current = loader
+
+  useEffect(() => {
+    let cancelled = false
+    setState(prev => ({ ...prev, loading: true, error: null }))
+    loaderRef.current()
+      .then(data => { if (!cancelled) setState({ data, loading: false, error: null }) })
+      .catch(err => {
+        if (!cancelled) setState({ data: null, loading: false, error: String(err?.message ?? err) })
+      })
+    return () => { cancelled = true }
+  }, [refreshKey])
+
+  return state
+}

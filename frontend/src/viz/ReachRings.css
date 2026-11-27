@@ -1,0 +1,89 @@
+/* Reach rings — notified/acknowledged arcs. Token-only colors. */
+
+.reach-rings {
+  --reach-blue: color-mix(in srgb, var(--violet) 55%, var(--dawn));
+  --reach-green: color-mix(in srgb, var(--dawn) 72%, var(--amber));
+}
+
+.reach-svg-wrap { width: 100%; }
+.reach-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+/* ── SVG text ───────────────────────────────────────────────────────────── */
+.reach-title {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.reach-count {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+.reach-count-sm { font-size: 17px; }
+.reach-count-muted { fill: var(--ink-muted); }
+.reach-label {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+}
+.reach-ack {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9px;
+}
+.reach-when {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  opacity: 0.85;
+}
+.reach-empty {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+
+/* ── Rings ──────────────────────────────────────────────────────────────── */
+.reach-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--line) 70%, var(--panel));
+}
+.reach-halo {
+  fill: none;
+}
+.reach-arc {
+  fill: none;
+  stroke-linecap: round;
+}
+.reach-stroke-dawn { stroke: var(--dawn); }
+.reach-stroke-violet { stroke: var(--violet); }
+.reach-stroke-amber { stroke: var(--amber); }
+.reach-stroke-blue { stroke: var(--reach-blue); }
+.reach-stroke-green { stroke: var(--reach-green); }
+.reach-stroke-red { stroke: var(--red); }
+.reach-stroke-muted { stroke: var(--ink-muted); }
+
+/* ── Note ───────────────────────────────────────────────────────────────── */
+.reach-note {
+  margin: var(--sp-2) 0 0;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+.reach-note-muted { opacity: 0.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reach-rings,
+  .reach-rings * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
