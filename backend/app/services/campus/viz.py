@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 import pytz
@@ -54,6 +54,14 @@ def _json(raw: Optional[str], default: Any) -> Any:
         return json.loads(raw)
     except (json.JSONDecodeError, TypeError):
         return default
+
+
+def _iso_utc(value: Optional[datetime]) -> Optional[str]:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
 
 
 def _strip_demo(name: str) -> str:
@@ -1018,7 +1026,90 @@ def verification_diff(ctx: DayContext, event_id: str) -> dict:
     }
 
 
-# ── 10. Portability wall ───────────────────────────────────────────────────────
+# ── 10. Faculty overview ─────────────────────────────────────────────────────
+
+def faculty_overview(ctx: DayContext, actor: ActorContext) -> dict:
+    """Sections the actor teaches, plus their course_update work items.
+
+    The actor may be a persona alias (faculty_jordan) while the pack's sections
+    point at the underlying person (fac-01); the pack loader links both, so the
+    same query works for either.
+    """
+    from app.models.models import EntityLink, Notification, WorkItem
+
+    taught = {
+        link.from_id
+        for link in ctx.db.query(EntityLink).filter(
+            EntityLink.from_type == "section",
+            EntityLink.rel == "taught_by",
+            EntityLink.to_type == "person",
+            EntityLink.to_id == actor.actor_id,
+        ).all()
+    }
+    if actor.role == "academic_ops":
+        taught = set((ctx.scenario.get("sections") or {}).values())
+
+    sections = []
+    for sec in (ctx.viz.get("sections") or []):
+        if sec["id"] not in taught:
+            continue
+        meeting = (sec.get("meetings") or [{}])[0]
+        link = ctx.db.query(EntityLink).filter(
+            EntityLink.from_type == "section",
+            EntityLink.from_id == sec["id"],
+            EntityLink.rel == "meets_in",
+        ).first()
+        room_id = link.to_id if link is not None else meeting.get("room_id")
+        room = ctx.rooms.get(room_id, {})
+        start = meeting.get("start", "10:00")
+        end = meeting.get("end", "11:20")
+        sections.append({
+            "id": sec["id"],
+            "code": (sec.get("course_id") or sec["id"]).replace("-", " "),
+            "title": sec.get("course_id") or sec["id"],
+            "room": room.get("name", room_id or ""),
+            "start": start,
+            "end": end,
+            "start_iso": ctx.iso(_minutes(start)),
+            "end_iso": ctx.iso(_minutes(end)),
+            "enrolled": sec.get("enrolled", 0),
+            "days": meeting.get("days", []),
+        })
+    sections.sort(key=lambda x: x["start"])
+
+    updates = []
+    q = ctx.db.query(WorkItem).filter(WorkItem.workflow_type == "course_update")
+    if actor.role != "academic_ops":
+        q = q.filter(WorkItem.owner_person_id == actor.actor_id)
+    for wi in q.order_by(WorkItem.updated_at.desc()).all():
+        try:
+            payload = json.loads(wi.payload_json or "{}")
+        except (json.JSONDecodeError, TypeError):
+            payload = {}
+        updates.append({
+            "id": wi.id,
+            "section_id": payload.get("section_id", ""),
+            "status": wi.status,
+            "updated_at": _iso_utc(wi.updated_at),
+            "canonical_event_id": wi.canonical_event_id,
+        })
+
+    unread = ctx.db.query(Notification).filter(
+        Notification.recipient_person_id == actor.actor_id,
+        Notification.state == "unread",
+    ).count()
+
+    return {
+        "now": _hhmm(ctx.now_minute),
+        "sections": sections,
+        "updates": updates,
+        "unread": unread,
+        "note": "Sections come from the tenant pack's taught_by links; no student calendar is read.",
+        "data_origin": "synthetic_simulation",
+    }
+
+
+# ── 11. Portability wall ───────────────────────────────────────────────────────
 
 def portability(db: Session) -> dict:
     """Read every active tenant's config at the same instant.

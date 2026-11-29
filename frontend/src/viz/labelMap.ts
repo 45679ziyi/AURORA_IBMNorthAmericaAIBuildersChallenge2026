@@ -17,9 +17,30 @@ export const LABEL_MAP: Readonly<Record<string, string>> = {
   'impact_assessed': 'Impact known',
   'fewer than 5': '<5 people',
   'fewer than 5 bar': '<5 people',
+  'incident › hvac_fault': 'Cooling fault',
+  'service_disruption': 'Service disruption',
+  'event_change': 'Event change',
+  'course_update': 'Course update',
+  'room_change': 'Room change',
+  'section_update': 'Section change',
 }
 
 /** Return the mapped label for `key`, or `key` unchanged when unmapped. */
 export function humanize(key: string): string {
   return LABEL_MAP[key] ?? key
+}
+
+/**
+ * Human label for a canonical event type. Accepts dotted (`incident.hvac_fault`)
+ * and underscored (`service_disruption`) forms; falls back to Title Case with
+ * no machine separators.
+ */
+export function humanEventType(type: string): string {
+  const dotted = type.replace(/\./g, ' › ')
+  if (LABEL_MAP[dotted]) return LABEL_MAP[dotted]
+  if (LABEL_MAP[type]) return LABEL_MAP[type]
+  const last = type.split('.').pop() ?? type
+  return last
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
 }

@@ -22,6 +22,7 @@ import {
 } from '../../lib/time'
 import { useNow } from '../../hooks/useNow'
 import { useIdentity } from '../../hooks/useIdentity'
+import { humanEventType } from '../../viz/labelMap'
 import { AutonomySheet } from './AutonomySheet'
 import { SignalFlow } from '../../viz/SignalFlow'
 import { CampusMapViz } from '../../viz/CampusMapViz'
@@ -932,7 +933,7 @@ export default function TodayScreen() {
                   {campusIncidents.slice(0, 3).map(inc => (
                     <li key={inc.id} className="today-incident-item">
                       <Link to={`/events/${inc.id}`} className="today-incident-link">
-                        <span className="today-incident-type">{inc.type.replace(/\./g, ' › ')}</span>
+                        <span className="today-incident-type">{humanEventType(inc.type)}</span>
                         <span className={`today-incident-sev today-sev-${inc.severity}`}>{inc.severity}</span>
                       </Link>
                     </li>

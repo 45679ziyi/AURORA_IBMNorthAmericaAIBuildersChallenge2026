@@ -622,6 +622,30 @@ export const postThreadMessage     = (id: string, body: string) =>
     body: JSON.stringify({ body }),
   })
 
+export interface FacultySection {
+  id: string
+  code: string
+  title: string
+  room: string
+  start: string
+  end: string
+  start_iso: string
+  end_iso: string
+  enrolled: number
+  days: string[]
+}
+
+export interface FacultyOverview {
+  now: string
+  sections: FacultySection[]
+  updates: { id: string; section_id: string; status: string; updated_at: string | null; canonical_event_id: string | null }[]
+  unread: number
+  note: string
+  data_origin: string
+}
+
+export const getFacultyOverview = () => request<FacultyOverview>('/viz/faculty')
+
 export const getWorkItems = (params?: {
   workflow_type?: string
   status?: string

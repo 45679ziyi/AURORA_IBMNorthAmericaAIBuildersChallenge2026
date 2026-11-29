@@ -111,6 +111,20 @@ def get_day(
     return viz_service.day_view(_day(db, at))
 
 
+@router.get("/faculty")
+def get_faculty_overview(
+    at: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+    actor: ActorContext = Depends(resolve_actor),
+):
+    if actor.role not in ("faculty", "academic_ops"):
+        raise HTTPException(status_code=403, detail={
+            "reason_code": "FACULTY_SCOPE_DENIED",
+            "message": "The course workspace is for faculty and academic operations.",
+        })
+    return viz_service.faculty_overview(_day(db, at), actor)
+
+
 @router.get("/heatmap")
 def get_heatmap(
     at: Optional[str] = Query(default=None),

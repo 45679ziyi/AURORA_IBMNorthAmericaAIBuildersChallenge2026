@@ -19,7 +19,7 @@ several tier-B items are not.
 | **S2** — signature visuals 1–5 | **Done** | Signal flow (Today), Campus map (Today + Facilities), Event spine (Event Spine), Impact ribbons + Reach rings (Event Spine). Loading / empty / error states; reduced-motion; `<5` privacy. |
 | **S3** — more visuals (tier B) | **Done** | Day timeline (6), portability wall (7), KPI sparklines, operations heatmap, why-path graph, AI-verification diff and evaluation bars. |
 | **S4** — opening + presenter (tier A) | **Done** | `DayOpening` once per session (skippable, reduced-motion variant); presenter keys `Space → 1–4 P T H C ?`; caption strip off by default. Tier-B responsive/copy pass is partial. |
-| **S5** — screenshots + docs | **Done** | `frontend/scripts/visual_shots.py` (78 images: 68 scene/viewport/theme shots + 10 element details) + README strip + updated submission docs + this file + `RECORDING_NOTES.md`. |
+| **S5** — screenshots + docs | **Done** | `frontend/scripts/visual_shots.py` (82 images: 72 scene/viewport/theme shots + 10 element details) + README strip + updated submission docs + this file + `RECORDING_NOTES.md`. |
 
 ---
 
@@ -105,7 +105,8 @@ New (`frontend/src/components/`): `GlobalHeader`, `DayOpening`,
 Modified: `App.tsx/.css`, `TodayScreen.tsx`, `FacilitiesScreen.tsx/.css`,
 `EventSpinePage.tsx/.css`, `DemoBar.tsx`, `PersonaSwitcher`, `TenantSwitcher`,
 `useIdentity`, `lib/time.ts`, `api/client.ts` (structured error messages),
-`InboxScreen.tsx` (human why-path labels).
+`InboxScreen.tsx` (human why-path labels), `FacultyScreen.tsx` (faculty-scoped
+`/viz/faculty` instead of the student calendar).
 
 Every SVG is a `VizFrame`: `role="img"` with a computed aria label, plus a
 visually hidden data table with the same numbers. Reduced motion is honoured
@@ -138,18 +139,18 @@ interactive controls), which cleared the remaining serious axe findings.
 
 ```text
 cd backend && source .venv/bin/activate && python -m pytest -q
-498 passed, 3 skipped, 3 warnings in 29.16s
+499 passed, 3 skipped, 3 warnings in 30.18s
 
 cd frontend && npm run type-check
 tsc --noEmit             # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-BKahjkxm.js   403.48 kB │ gzip: 119.05 kB
-✓ built in 1.27s
+dist/assets/index-DjYA1XEf.js   405.31 kB │ gzip: 119.65 kB
+✓ built in 1.42s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
-wrote 78 screenshots to docs/screenshots/showpiece
+wrote 82 screenshots to docs/screenshots/showpiece
 ```
 
 Axe (WCAG 2 A/AA, `serious` + `critical`) on `/`, `/facilities`,
@@ -224,6 +225,6 @@ built. What remains is product-level, not showpiece-level:
    carries the story time correctly.
 6. **Frontend unit tests cover pure geometry, the label map and the
    no-fixture guard** (27 tests). They do not render React components; visual
-   correctness is covered by the 78 screenshots and the axe gate.
+   correctness is covered by the 82 screenshots and the axe gate.
 7. **No ESLint run.** ESLint is not installed in this environment; TypeScript
    strict, Vitest and axe are the gates that actually ran.

@@ -344,3 +344,25 @@ def test_task_and_notification_times_serialize_with_utc_offset():
     nd = notif.model_dump(mode="json")
     assert td["due_at_utc"].endswith("+00:00")
     assert nd["created_at"] == "2026-12-01T17:20:00+00:00"
+
+
+def test_faculty_overview_scopes_to_taught_sections(session):
+    _seed_tenant(session, "sbu_demo")
+    from app.models.models import EntityLink
+    session.add(EntityLink(
+        from_type="section", from_id="CSE-214-01", rel="taught_by",
+        to_type="person", to_id="faculty_jordan",
+    ))
+    session.add(EntityLink(
+        from_type="section", from_id="CSE-214-01", rel="meets_in",
+        to_type="room", to_id="JAV-LH1",
+    ))
+    session.commit()
+    from app.core.tenancy import ActorContext as AC
+    ctx = viz_service.load_day(session, at="12:20")
+    data = viz_service.faculty_overview(
+        ctx, AC("faculty_jordan", "faculty", "sbu_demo"),
+    )
+    assert [s["code"] for s in data["sections"]] == ["CSE 214"]
+    assert data["sections"][0]["room"] == "JAV LH1"
+    assert data["sections"][0]["enrolled"] == 78

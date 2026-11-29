@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import {
-  getEvents, createCourseUpdateDraft, previewCourseUpdate, approveCourseUpdate,
-  type CalendarEvent, type CourseUpdateDraft,
+  getFacultyOverview, createCourseUpdateDraft, previewCourseUpdate, approveCourseUpdate,
+  type FacultyOverview, type FacultySection, type CourseUpdateDraft,
 } from '../../api/client'
 import { useIdentity } from '../../hooks/useIdentity'
+import { formatDay, formatTime } from '../../lib/time'
 import { LoadingState } from '../../components/states/LoadingState'
 import { ErrorState } from '../../components/states/ErrorState'
 import { EmptyState } from '../../components/states/EmptyState'
@@ -156,17 +157,21 @@ function CourseUpdateComposer({ sectionId, onClose }: { sectionId: string; onClo
 
 export default function FacultyScreen() {
   const { me } = useIdentity()
-  const [classes, setClasses] = useState<CalendarEvent[]>([])
+  const [overview, setOverview] = useState<FacultyOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [composingFor, setComposingFor] = useState<string | null>(null)
+  const [composingFor, setComposingFor] = useState<FacultySection | null>(null)
 
   useEffect(() => {
-    getEvents()
-      .then(evs => setClasses(evs.filter(e => e.event_type === 'class')))
-      .catch(e => setError(String(e)))
-      .finally(() => setLoading(false))
-  }, [])
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    getFacultyOverview()
+      .then(data => { if (!cancelled) setOverview(data) })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load courses') })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [me?.actor_id])
 
   if (me && me.role !== 'faculty' && me.role !== 'academic_ops') {
     return <PermissionDenied requiredRole="faculty" currentRole={me.role} />
@@ -184,34 +189,67 @@ export default function FacultyScreen() {
 
       {composingFor && (
         <CourseUpdateComposer
-          sectionId={composingFor}
-          onClose={() => setComposingFor(null)}
+          sectionId={composingFor.id}
+          onClose={() => {
+            setComposingFor(null)
+            // Refresh the update queue after publishing.
+            getFacultyOverview().then(setOverview).catch(() => {})
+          }}
         />
       )}
 
       <section>
+        <div className="faculty-section-head">
+          <h2>Course Updates</h2>
+          <span className="text-muted text-sm">
+            {overview?.unread ?? 0} unread notice{(overview?.unread ?? 0) === 1 ? '' : 's'}
+          </span>
+        </div>
+        {(overview?.updates.length ?? 0) === 0 ? (
+          <p className="text-muted">No course updates published yet. Draft one from a class below.</p>
+        ) : (
+          <ul className="faculty-update-list">
+            {overview!.updates.map(u => {
+              const sec = overview!.sections.find(x => x.id === u.section_id)
+              return (
+                <li key={u.id} className="faculty-update-card card">
+                  <div>
+                    <strong>{sec?.code ?? u.section_id}</strong>
+                    <span className="faculty-update-status">{u.status}</span>
+                  </div>
+                  <span className="text-muted text-sm">
+                    {u.updated_at ? `${formatDay(u.updated_at)} · ${formatTime(u.updated_at)}` : '—'}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section>
         <h2>Today's Classes</h2>
-        {classes.length === 0 ? (
-          <EmptyState title="No classes today" message="Your class schedule will appear here." />
+        {(overview?.sections.length ?? 0) === 0 ? (
+          <EmptyState
+            title="No classes today"
+            message="Sections taught by this persona appear here from the tenant pack."
+          />
         ) : (
           <ul className="faculty-class-list">
-            {classes.map(cls => (
+            {overview!.sections.map(cls => (
               <li key={cls.id} className="faculty-class-card card">
                 <div className="faculty-class-row">
                   <div>
-                    <strong className="faculty-class-title">{cls.title}</strong>
-                    {cls.location_text && (
-                      <span className="faculty-class-room">📍 {cls.location_text}</span>
-                    )}
+                    <strong className="faculty-class-title">{cls.code}</strong>
+                    <span className="faculty-class-room">📍 {cls.room || 'Room to be confirmed'}</span>
                     <span className="faculty-class-time text-muted text-sm">
-                      {new Date(cls.start_at_utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      {' – '}
-                      {new Date(cls.end_at_utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {formatTime(cls.start_iso)} – {formatTime(cls.end_iso)}
+                      {' · '}{cls.enrolled} enrolled
                     </span>
                   </div>
                   <button
                     className="btn btn-secondary btn-sm"
-                    onClick={() => setComposingFor(cls.source_reference ?? cls.id)}
+                    onClick={() => setComposingFor(cls)}
                   >
                     Post update
                   </button>
@@ -221,6 +259,7 @@ export default function FacultyScreen() {
           </ul>
         )}
       </section>
+      {overview?.note && <p className="faculty-note text-muted text-sm">{overview.note}</p>}
     </div>
   )
 }

@@ -38,3 +38,41 @@
 .ai-badge { display: inline-flex; align-items: center; gap: 4px; font-size: .7rem; padding: 2px 8px; border-radius: var(--r-pill); margin-top: var(--sp-2); }
 .ai-badge-validated { background: color-mix(in srgb, var(--dawn) 14%, var(--paper)); color: var(--dawn); }
 .ai-badge-fallback  { background: color-mix(in srgb, var(--line) 50%, var(--paper)); color: var(--ink-muted); }
+
+/* Course update queue */
+.faculty-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.faculty-update-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.faculty-update-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+}
+.faculty-update-status {
+  margin-left: var(--sp-2);
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--dawn);
+}
+.faculty-note { margin-top: var(--sp-6); }
+
+.faculty-update-card > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

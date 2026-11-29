@@ -540,6 +540,42 @@
     "theme": "light"
   },
   {
+    "file": "sbu_demo_1220_faculty_desktop_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/faculty",
+    "persona": "faculty_jordan",
+    "viewport": "desktop",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_faculty_desktop_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/faculty",
+    "persona": "faculty_jordan",
+    "viewport": "desktop",
+    "theme": "light"
+  },
+  {
+    "file": "sbu_demo_1220_faculty_mobile_dark.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/faculty",
+    "persona": "faculty_jordan",
+    "viewport": "mobile",
+    "theme": "dark"
+  },
+  {
+    "file": "sbu_demo_1220_faculty_mobile_light.png",
+    "tenant": "sbu_demo",
+    "at": "12:20",
+    "path": "/faculty",
+    "persona": "faculty_jordan",
+    "viewport": "mobile",
+    "theme": "light"
+  },
+  {
     "file": "sbu_demo_1220_trust_desktop_dark.png",
     "tenant": "sbu_demo",
     "at": "12:20",

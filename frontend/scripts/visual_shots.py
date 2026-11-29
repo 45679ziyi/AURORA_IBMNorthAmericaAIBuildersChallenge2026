@@ -41,6 +41,7 @@ SCREENS = [
     ("rhine_demo", "13:35", "/", "student_alex", "today"),
     ("rhine_demo", "13:35", "/facilities", "facilities_morgan", "facilities"),
     ("rhine_demo", "13:35", "/events/incident", "student_alex", "spine-student"),
+    ("sbu_demo", "12:20", "/faculty", "faculty_jordan", "faculty"),
     ("sbu_demo", "12:20", "/trust", "facilities_morgan", "trust"),
     ("rhine_demo", "13:35", "/trust", "facilities_morgan", "trust"),
 ]

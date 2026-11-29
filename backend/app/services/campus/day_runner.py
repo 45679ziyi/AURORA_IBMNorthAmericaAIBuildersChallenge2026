@@ -282,7 +282,8 @@ def _step_course_draft(ctx: _Ctx, step: dict) -> None:
                       source_feed="Brightspace",
                       entity_refs=[{"type": "section", "id": sec}],
                       payload={"text": (step.get("payload") or {}).get("text", "")})
-    ensure_work_item(ctx.db, ev, "course_update", "drafted", "faculty_jordan")
+    ensure_work_item(ctx.db, ev, "course_update", "drafted", "faculty_jordan",
+                     payload={"section_id": sec})
     why = [{"rel": "teaches", "entity_type": "section", "entity_id": sec,
             "text": "Jordan teaches this section"}]
     ctx.notify(ev, ["faculty_jordan"], "course_update", "Draft ready to review",

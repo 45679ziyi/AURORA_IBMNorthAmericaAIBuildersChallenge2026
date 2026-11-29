@@ -5,7 +5,7 @@
  */
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { getTasks, getUnreadCount } from '../api/client'
+import { getTasks, getUnreadCount, getDemoActor } from '../api/client'
 
 interface BadgeState {
   overdueTasks: number
@@ -26,6 +26,11 @@ export function BadgesProvider({ children }: { children: ReactNode }): JSX.Eleme
   const [badges, setBadges] = useState<BadgeState>({ overdueTasks: 0, unreadAnnouncements: 0 })
 
   const refresh = useCallback(async () => {
+    // Personal badges are student-only; staff personas would get a 403.
+    if (!getDemoActor().startsWith('student_')) {
+      setBadges({ overdueTasks: 0, unreadAnnouncements: 0 })
+      return
+    }
     try {
       const [tasks, unread] = await Promise.all([
         getTasks(),

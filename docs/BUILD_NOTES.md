@@ -653,18 +653,18 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-498 passed, 3 skipped, 3 warnings in 29.16s
+499 passed, 3 skipped, 3 warnings in 30.18s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-BKahjkxm.js   403.48 kB │ gzip: 119.05 kB
-✓ built in 1.27s
+dist/assets/index-DjYA1XEf.js   405.31 kB │ gzip: 119.65 kB
+✓ built in 1.42s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
-wrote 78 screenshots to docs/screenshots/showpiece
+wrote 82 screenshots to docs/screenshots/showpiece
 ```
 
 Axe (WCAG 2 A/AA, serious + critical) on `/`, `/trust`, `/facilities` and
@@ -749,3 +749,14 @@ the switch on and off at 1440/390.
   0 serious/critical; `ui_check` 48 combinations clean. Theme toggle verified at runtime (body background flips
   `#F3F5F8` ↔ `#0D1220`), and the flash-free init script in `index.html` keeps
   the stored theme before first paint.
+
+
+### Faculty workspace fix
+
+`/faculty` read the student-only `GET /events` and showed
+`Only student may perform 'read:own_calendar'`. It now uses
+`GET /viz/faculty`: sections from the pack's `taught_by` links, current room,
+time, headcount and the persona's course-update queue. The pack loader also
+links persona aliases (e.g. `faculty_jordan` → `fac-01`) to the sections they
+teach, so drafting a course update succeeds for the persona. Staff badges no
+longer poll student-only task/announcement endpoints.

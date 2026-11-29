@@ -643,6 +643,11 @@ def _load_entity_links(db: Session, pack: dict) -> None:
             _add_link(db, "section", sec["id"], "meets_in", "room", meeting["room_id"],
                       meta_json=meeting_meta)
         _add_link(db, "section", sec["id"], "taught_by", "person", sec["instructor_id"])
+        # Persona aliases (e.g. faculty_jordan → fac-01): link the alias to the
+        # same section so the persona can act on its own courses.
+        for alias, ps in (pack.get("personas") or {}).items():
+            if ps.get("person_id") == sec["instructor_id"] and alias != sec["instructor_id"]:
+                _add_link(db, "section", sec["id"], "taught_by", "person", alias)
         # student enrolled_in section
         for student_id in sec.get("roster", []):
             _add_link(db, "student", student_id, "enrolled_in", "section", sec["id"])

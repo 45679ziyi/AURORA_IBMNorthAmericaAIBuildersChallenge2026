@@ -30,7 +30,7 @@ AURORA connects the signals. One event, many roles, one coherent picture.
 | **Operations heatmap** | **AI verification diff** |
 | ![Operations heatmap](docs/screenshots/showpiece/sbu_demo_1220_heatmap_desktop_dark.png) | ![AI verification](docs/screenshots/showpiece/sbu_demo_1220_verification_desktop_dark.png) |
 
-*All screenshots are captured from the real app with `frontend/scripts/visual_shots.py` (78 images: 68 scene/viewport/theme shots + 10 element details into `docs/screenshots/showpiece/`).*
+*All screenshots are captured from the real app with `frontend/scripts/visual_shots.py` (82 images: 72 scene/viewport/theme shots + 10 element details into `docs/screenshots/showpiece/`).*
 
 ---
 
@@ -238,7 +238,7 @@ and entity-graph room updates — not a seed script.
 
 | Command | Purpose |
 |---|---|
-| `cd backend && pytest -v` | All 498 tests (3 skipped) |
+| `cd backend && pytest -v` | All 499 tests (3 skipped) |
 | `cd backend && python -m evals.run --all` | Regenerate eval report |
 | `cd frontend && npm run type-check` | TypeScript: 0 errors |
 | `cd frontend && npm run build` | Production build |

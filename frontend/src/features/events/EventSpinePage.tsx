@@ -8,6 +8,7 @@ import {
   type ScenarioRun, type CandidateOption,
 } from '../../api/client'
 import { useIdentity } from '../../hooks/useIdentity'
+import { humanEventType } from '../../viz/labelMap'
 import { LoadingState } from '../../components/states/LoadingState'
 import { ErrorState } from '../../components/states/ErrorState'
 import { EventSpineViz } from '../../viz/EventSpineViz'
@@ -33,7 +34,7 @@ function suppressCount(n: number) {
 
 function EventHeader({ event }: { event: CanonicalEvent }) {
   const shortId = event.id.slice(0, 12)
-  const typeLabel = event.type.replace(/\./g, ' › ')
+  const typeLabel = humanEventType(event.type)
   return (
     <div className="es-header">
       <div className="es-header-row">
