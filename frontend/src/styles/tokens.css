@@ -6,12 +6,17 @@
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
+  --sp-5: 20px;
   --sp-6: 24px;
+  --sp-8: 32px;
   --sp-10: 40px;
 
   --r-sm: 6px;
   --r-md: 12px;
+  --r-lg: 16px;
   --r-pill: 999px;
+
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --font-display: 'Bricolage Grotesque Variable', "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-body: 'Hanken Grotesk Variable', "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;

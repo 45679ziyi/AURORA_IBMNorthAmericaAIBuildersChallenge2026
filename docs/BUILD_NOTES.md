@@ -653,15 +653,15 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-497 passed, 3 skipped, 3 warnings in 24.92s
+498 passed, 3 skipped, 3 warnings in 29.16s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-CXfcQ6eA.js   403.48 kB │ gzip: 119.05 kB
-✓ built in 1.50s
+dist/assets/index-BKahjkxm.js   403.48 kB │ gzip: 119.05 kB
+✓ built in 1.27s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 78 screenshots to docs/screenshots/showpiece
@@ -729,3 +729,23 @@ hint, opening overlay and "Demo data" chips. The choice persists per tab; the
 rail/header offset recalculates, navigation and tenant switching stay live, and
 the explanatory "simulated/synthetic" notes remain visible. Axe is clean with
 the switch on and off at 1440/390.
+
+
+### Theme audit (light/dark)
+
+- Defined the legacy aliases still referenced by older CSS (`--color-*`,
+  `--muted`, `--orange`, `--yellow`, `--space-*`, `--font-mono`, `--r-lg`,
+  `--sp-5/8`); they now resolve to the current theme token instead of falling
+  back to light-only hexes.
+- Replaced the remaining hardcoded colours in Faculty, Event Spine badges,
+  Today severity chips, Inbox chips/bell, the legacy campus map, the service
+  request form and the state banner with tokens / `color-mix`. `.badge-sim` is
+  now violet-on-panel in both themes instead of a dark-only navy.
+- Task and notification timestamps now serialize with an explicit UTC offset,
+  so the inbox shows `Tue, Dec 1 · 12:20 PM` (tenant clock) instead of
+  `12/1/2026, 5:20:00 PM`; task due times no longer shift by the viewer zone.
+- Re-ran axe WCAG 2 A/AA on `/`, `/planner`, `/tasks`, `/inbox`, `/campus`,
+  `/trust`, `/facilities`, `/events/incident` in **light and dark** at 1440:
+  0 serious/critical; `ui_check` 48 combinations clean. Theme toggle verified at runtime (body background flips
+  `#F3F5F8` ↔ `#0D1220`), and the flash-free init script in `index.html` keeps
+  the stored theme before first paint.

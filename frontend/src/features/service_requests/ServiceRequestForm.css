@@ -22,18 +22,18 @@
 .sr-textarea {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--color-border, #e5e7eb);
+  border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 0.875rem;
-  background: var(--color-bg, #fff);
-  color: var(--color-text, #1f2328);
+  background: var(--panel);
+  color: var(--ink);
   box-sizing: border-box;
 }
 
 .sr-input:focus,
 .sr-select:focus,
 .sr-textarea:focus {
-  outline: 2px solid var(--color-accent, #3b82d4);
+  outline: 2px solid var(--dawn);
   outline-offset: 1px;
 }
 
@@ -43,13 +43,13 @@
 }
 
 .sr-error {
-  color: var(--color-danger, #e5534b);
+  color: var(--red);
   font-size: 0.875rem;
   margin: 0;
 }
 
 .sr-success {
-  color: var(--color-success, #1a7f37);
+  color: var(--dawn);
   font-size: 0.875rem;
   margin: 0;
 }

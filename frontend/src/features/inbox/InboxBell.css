@@ -10,8 +10,8 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: var(--color-danger, #e5534b);
-  color: #fff;
+  background: var(--red);
+  color: var(--on-dawn);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;

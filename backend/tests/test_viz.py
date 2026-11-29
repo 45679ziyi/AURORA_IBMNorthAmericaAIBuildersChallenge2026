@@ -320,3 +320,27 @@ def test_connected_day_replays_on_every_tenant(session, tenant):
     finally:
         set_current_tenant(None)
         set_tenant_virtual_now(tenant, None)
+
+
+def test_task_and_notification_times_serialize_with_utc_offset():
+    from app.schemas.schemas import TaskRead
+    from app.api.v1.inbox import NotificationRead
+
+    task = TaskRead(
+        id="t1", user_id="u1", title="Assignment", description=None,
+        course_label="CSE 214", due_at_utc=datetime(2026, 12, 1, 23, 59),
+        estimated_minutes=120, priority="normal", status="todo",
+        source_type="scenario", source_url=None, provenance="scenario",
+        created_at=datetime(2026, 12, 1, 12, 0), updated_at=datetime(2026, 12, 1, 12, 0),
+    )
+    notif = NotificationRead(
+        id="n1", canonical_event_id=None, work_item_id=None,
+        recipient_person_id="student_alex", kind="incident_status",
+        title="Cooling fault", body="", why=[], state="unread",
+        requires_ack=False, data_origin="synthetic",
+        created_at=datetime(2026, 12, 1, 17, 20), read_at=None,
+    )
+    td = task.model_dump(mode="json")
+    nd = notif.model_dump(mode="json")
+    assert td["due_at_utc"].endswith("+00:00")
+    assert nd["created_at"] == "2026-12-01T17:20:00+00:00"

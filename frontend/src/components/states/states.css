@@ -41,12 +41,12 @@
 }
 
 .state-error { color: var(--red); }
-.state-denied { color: var(--orange, var(--ink-muted)); }
+.state-denied { color: var(--amber); }
 
 .state-stale-wrapper { position: relative; }
 
 .state-stale-banner {
-  background: color-mix(in srgb, var(--yellow, #f5c518) 15%, var(--panel));
+  background: color-mix(in srgb, var(--amber) 15%, var(--panel));
   color: var(--ink-muted);
   font-size: .75rem;
   padding: var(--sp-1) var(--sp-3);

@@ -646,8 +646,8 @@
 .today-incident-type { flex: 1; }
 .today-incident-sev { font-size: .72rem; font-weight: 600; padding: 1px 6px; border-radius: var(--r-pill); }
 .today-sev-critical { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
-.today-sev-high     { background: color-mix(in srgb, orange 15%, transparent); color: darkorange; }
-.today-sev-medium   { background: color-mix(in srgb, #f5c518 15%, transparent); color: #8a6800; }
+.today-sev-high     { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.today-sev-medium   { background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
 .today-sev-low      { background: color-mix(in srgb, var(--dawn) 12%, transparent); color: var(--dawn); }
 
 .today-inbox-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }

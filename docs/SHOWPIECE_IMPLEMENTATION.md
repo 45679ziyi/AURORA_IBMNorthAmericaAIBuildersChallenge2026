@@ -117,6 +117,11 @@ Timetable datetimes are now serialized with an explicit UTC offset
 SQLite returns a naive timestamp. This fixed the day timeline, the "next"
 band and the Career Fair window across every tenant.
 
+The light and dark themes share one token set. Legacy `--color-*` aliases and
+missing spacing/radius/font tokens were defined, and the remaining hardcoded
+greens/oranges/navies in older screens were replaced, so both themes render the
+same components correctly. Axe is 0 serious/critical in both themes.
+
 A temporary **Demo elements / Clean view** switch in the header hides the
 demo-only chrome (simulation bar, SIMULATION badges, demo persona switcher and
 chip, presenter hint, opening overlay, Demo-data chips) via a `demo-only` class;
@@ -133,15 +138,15 @@ interactive controls), which cleared the remaining serious axe findings.
 
 ```text
 cd backend && source .venv/bin/activate && python -m pytest -q
-497 passed, 3 skipped, 3 warnings in 24.92s
+498 passed, 3 skipped, 3 warnings in 29.16s
 
 cd frontend && npm run type-check
 tsc --noEmit             # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-CXfcQ6eA.js   403.48 kB │ gzip: 119.05 kB
-✓ built in 1.50s
+dist/assets/index-BKahjkxm.js   403.48 kB │ gzip: 119.05 kB
+✓ built in 1.27s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 78 screenshots to docs/screenshots/showpiece

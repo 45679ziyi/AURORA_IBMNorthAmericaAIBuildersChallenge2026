@@ -6,6 +6,7 @@ import {
   markInboxAck,
   type InboxNotification,
 } from '../../api/client'
+import { formatDay, formatTime } from '../../lib/time'
 import './InboxScreen.css'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -142,7 +143,7 @@ export default function InboxScreen() {
             </div>
 
             <time className="inbox-time" dateTime={n.created_at}>
-              {new Date(n.created_at).toLocaleString()}
+              {formatDay(n.created_at)} · {formatTime(n.created_at)}
             </time>
           </li>
         ))}

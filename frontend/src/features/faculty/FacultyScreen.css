@@ -32,9 +32,9 @@
 .cu-preview-text { border-left: 3px solid var(--dawn); padding-left: var(--sp-3); margin: 0 0 var(--sp-2); font-size: .9rem; }
 .cu-recipients { font-size: .78rem; color: var(--ink-muted); margin: 0; }
 
-.cu-done { text-align: center; padding: var(--sp-4); color: darkgreen; }
+.cu-done { text-align: center; padding: var(--sp-4); color: var(--dawn); }
 
 /* AI badge */
 .ai-badge { display: inline-flex; align-items: center; gap: 4px; font-size: .7rem; padding: 2px 8px; border-radius: var(--r-pill); margin-top: var(--sp-2); }
-.ai-badge-validated { background: color-mix(in srgb, green 12%, var(--paper)); color: darkgreen; }
+.ai-badge-validated { background: color-mix(in srgb, var(--dawn) 14%, var(--paper)); color: var(--dawn); }
 .ai-badge-fallback  { background: color-mix(in srgb, var(--line) 50%, var(--paper)); color: var(--ink-muted); }

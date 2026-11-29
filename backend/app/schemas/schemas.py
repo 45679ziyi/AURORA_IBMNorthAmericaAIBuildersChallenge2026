@@ -131,6 +131,14 @@ class TaskRead(BaseModel):
 
     model_config = {"from_attributes": True}
 
+    @field_serializer("due_at_utc", "created_at", "updated_at")
+    def _serialize_utc(self, value: Optional[datetime]) -> Optional[str]:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.isoformat()
+
 
 # ─── Announcement ────────────────────────────────────────────────────────────
 

@@ -20,6 +20,26 @@
   --shadow:        0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
   --shadow-md:     0 4px 12px color-mix(in srgb, var(--ink) 10%, transparent);
   --transition:    0.15s ease;
+
+  /* Legacy aliases still referenced by older component CSS.  They resolve to
+     the current theme token, so light/dark both work without editing each use. */
+  --color-border:     var(--line);
+  --color-bg:         var(--panel);
+  --color-surface:    var(--panel);
+  --color-text:       var(--ink);
+  --color-text-muted: var(--ink-muted);
+  --color-muted:      var(--ink-muted);
+  --color-accent:     var(--dawn);
+  --color-danger:     var(--red);
+  --color-success:    var(--dawn);
+  --color-hover:      color-mix(in srgb, var(--line) 35%, var(--panel));
+  --muted:            var(--ink-muted);
+  --orange:           var(--amber);
+  --yellow:           var(--amber);
+  --space-2:          var(--sp-2);
+  --space-3:          var(--sp-3);
+  --space-4:          var(--sp-4);
+  --space-8:          var(--sp-8);
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────────── */

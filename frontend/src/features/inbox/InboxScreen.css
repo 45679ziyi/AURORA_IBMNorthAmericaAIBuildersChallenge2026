@@ -15,7 +15,7 @@
 .inbox-error {
   padding: var(--space-8, 32px);
   text-align: center;
-  color: var(--color-muted, #57606a);
+  color: var(--ink-muted);
 }
 
 .inbox-list {
@@ -28,8 +28,8 @@
 }
 
 .inbox-item {
-  background: var(--color-surface, #f7f8fa);
-  border: 1px solid var(--color-border, #e5e7eb);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: var(--space-3, 12px) var(--space-4, 16px);
   display: flex;
@@ -38,7 +38,7 @@
 }
 
 .inbox-item-unread {
-  border-left: 3px solid var(--color-accent, #3b82d4);
+  border-left: 3px solid var(--dawn);
 }
 
 .inbox-item-header {
@@ -49,7 +49,7 @@
 
 .inbox-kind {
   font-size: 0.75rem;
-  color: var(--color-muted, #57606a);
+  color: var(--ink-muted);
   font-weight: 500;
 }
 
@@ -60,9 +60,9 @@
   border-radius: 10px;
 }
 
-.chip-unread  { background: #dbeafe; color: #1d4ed8; }
-.chip-read    { background: #f0fdf4; color: #15803d; }
-.chip-ack     { background: #f5f3ff; color: #6d28d9; }
+.chip-unread  { background: color-mix(in srgb, var(--dawn) 14%, var(--paper)); color: var(--dawn); }
+.chip-read    { background: var(--surface); color: var(--ink-muted); }
+.chip-ack     { background: color-mix(in srgb, var(--violet) 14%, var(--paper)); color: var(--violet); }
 
 .inbox-item-title {
   font-weight: 600;
@@ -72,14 +72,14 @@
 .inbox-item-body {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--color-muted, #57606a);
+  color: var(--ink-muted);
 }
 
 .inbox-why {
   list-style: none;
   padding: 0;
   margin: 0;
-  border-left: 2px solid var(--color-border, #e5e7eb);
+  border-left: 2px solid var(--line);
   padding-left: var(--space-3, 12px);
   display: flex;
   flex-direction: column;
@@ -88,12 +88,12 @@
 
 .inbox-why-entry {
   font-size: 0.75rem;
-  color: var(--color-muted, #57606a);
+  color: var(--ink-muted);
 }
 
 .why-rel {
   font-weight: 600;
-  color: var(--color-text, #1f2328);
+  color: var(--ink);
 }
 
 .why-entity {
@@ -109,6 +109,6 @@
 
 .inbox-time {
   font-size: 0.7rem;
-  color: var(--color-muted, #57606a);
+  color: var(--ink-muted);
   align-self: flex-end;
 }

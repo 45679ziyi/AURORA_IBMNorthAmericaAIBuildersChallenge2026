@@ -34,13 +34,13 @@
 
 .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-pill); font-size: .72rem; font-weight: 600; line-height: 1.6; }
 .badge-red { background: color-mix(in srgb, var(--red) 15%, var(--paper)); color: var(--red); }
-.badge-orange { background: color-mix(in srgb, orange 15%, var(--paper)); color: darkorange; }
-.badge-yellow { background: color-mix(in srgb, #f5c518 15%, var(--paper)); color: #8a6800; }
+.badge-orange { background: color-mix(in srgb, var(--amber) 16%, var(--paper)); color: var(--amber); }
+.badge-yellow { background: color-mix(in srgb, var(--amber) 16%, var(--paper)); color: var(--amber); }
 .badge-blue { background: color-mix(in srgb, var(--dawn) 12%, var(--paper)); color: var(--dawn); }
-.badge-green { background: color-mix(in srgb, green 12%, var(--paper)); color: darkgreen; }
+.badge-green { background: color-mix(in srgb, var(--dawn) 14%, var(--paper)); color: var(--dawn); }
 .badge-purple { background: color-mix(in srgb, purple 12%, var(--paper)); color: purple; }
 .badge-outline { border: 1px solid var(--line); color: var(--ink-muted); background: transparent; }
-.badge-sim { background: #1a1a2e; color: #7c9fff; letter-spacing: .05em; }
+.badge-sim { background: color-mix(in srgb, var(--violet) 16%, var(--panel)); color: var(--violet); letter-spacing: .05em; }
 
 .es-section { margin-bottom: var(--sp-8); }
 .es-section h2 { font-size: 1rem; font-weight: 600; color: var(--ink); margin: 0 0 var(--sp-3); padding-bottom: var(--sp-1); border-bottom: 1px solid var(--line); }
@@ -51,7 +51,7 @@
 .es-tl-actor { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .es-tl-badge { display: inline-flex; padding: 1px 6px; border-radius: var(--r-pill); font-size: .68rem; font-weight: 600; }
 .es-tl-badge-auto { background: color-mix(in srgb, var(--dawn) 12%, var(--paper)); color: var(--dawn); }
-.es-tl-badge-human { background: color-mix(in srgb, green 12%, var(--paper)); color: darkgreen; }
+.es-tl-badge-human { background: color-mix(in srgb, var(--dawn) 14%, var(--paper)); color: var(--dawn); }
 
 .es-dl { display: grid; grid-template-columns: 130px 1fr; gap: var(--sp-1) var(--sp-4); font-size: .88rem; }
 .es-dl dt { color: var(--ink-muted); font-weight: 500; }
@@ -153,9 +153,9 @@
 }
 
 .es-approved-note {
-  font-size: .82rem; color: darkgreen; margin: var(--sp-2) 0 0;
+  font-size: .82rem; color: var(--dawn); margin: var(--sp-2) 0 0;
   padding: var(--sp-1) var(--sp-2);
-  background: color-mix(in srgb, green 8%, var(--paper));
+  background: color-mix(in srgb, var(--dawn) 10%, var(--paper));
   border-radius: var(--r-sm);
 }
 

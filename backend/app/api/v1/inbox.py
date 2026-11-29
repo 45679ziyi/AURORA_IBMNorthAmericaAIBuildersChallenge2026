@@ -11,11 +11,11 @@ Routes:
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_serializer
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -52,6 +52,14 @@ class NotificationRead(BaseModel):
     read_at: Optional[datetime]
 
     model_config = {"from_attributes": True}
+
+    @field_serializer("created_at", "read_at")
+    def _serialize_utc(self, value: Optional[datetime]) -> Optional[str]:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.isoformat()
 
 
 class NotificationPrefRead(BaseModel):

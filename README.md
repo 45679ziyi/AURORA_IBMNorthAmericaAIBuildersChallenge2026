@@ -238,7 +238,7 @@ and entity-graph room updates — not a seed script.
 
 | Command | Purpose |
 |---|---|
-| `cd backend && pytest -v` | All 497 tests (3 skipped) |
+| `cd backend && pytest -v` | All 498 tests (3 skipped) |
 | `cd backend && python -m evals.run --all` | Regenerate eval report |
 | `cd frontend && npm run type-check` | TypeScript: 0 errors |
 | `cd frontend && npm run build` | Production build |
