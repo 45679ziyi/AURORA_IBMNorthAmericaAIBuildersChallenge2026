@@ -8,6 +8,7 @@ from app.core.clock import get_now
 from app.schemas.schemas import AssistantAskResponse, AssistantSource
 from app.services.rag.retriever import search_knowledge_full
 from app.services.llm.provider import call_llm
+from app.services.ai.verifier import verify_impact_explanation
 
 
 def ask_grounded(db: Session, question: str) -> AssistantAskResponse:
@@ -56,6 +57,20 @@ def ask_grounded(db: Session, question: str) -> AssistantAskResponse:
 
     llm_response = call_llm(question, context_texts, coverage=coverage, matched_terms=matched_terms)
 
+    # Every LLM sentence passes through the verifier before it reaches the user:
+    # numbers and room tokens must be grounded in the retrieved sources.
+    verification = verify_impact_explanation(
+        llm_response.text,
+        {"chunks": [c.text for c in chunks], "titles": [c.title for c in chunks]},
+    )
+    answer_text = llm_response.text
+    if not verification.valid:
+        coverage = "partial"
+        answer_text = (
+            "I found relevant sources but could not verify every detail. "
+            + answer_text
+        )
+
     # Build source objects
     sources = [
         AssistantSource(
@@ -69,7 +84,7 @@ def ask_grounded(db: Session, question: str) -> AssistantAskResponse:
     ]
 
     return AssistantAskResponse(
-        answer=llm_response.text,
+        answer=answer_text,
         sources=sources,
         coverage=coverage,
         coverage_score=coverage_score,

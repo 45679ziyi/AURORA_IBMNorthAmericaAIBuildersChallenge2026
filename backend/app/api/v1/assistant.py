@@ -56,8 +56,10 @@ def assistant_ask(
             detail={"reason_code": d.reason_code, "message": d.reason},
         )
 
-    # ── Personal-context answerer (M5): try personal intents first ────────────
-    if mode in ("personal", "course", "campus"):
+    # ── Personal-context answerer (M5): students only ─────────────────────────
+    # Staff personas must never receive another person's schedule through the
+    # assistant.  They fall through to the public, cited knowledge retriever.
+    if actor.role == "student" and mode in ("personal", "course", "campus"):
         from app.services.campus.ask_personal import answer_personal
         personal = answer_personal(db, payload.question, now)
 

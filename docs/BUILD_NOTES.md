@@ -653,7 +653,7 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-499 passed, 3 skipped, 3 warnings in 30.18s
+501 passed, 3 skipped, 3 warnings in 25.91s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
@@ -661,7 +661,7 @@ tsc --noEmit   # exit 0, 0 errors
 cd frontend && npm run build
 ✓ 2169 modules transformed
 dist/assets/index-CAHUSGx1.js   405.47 kB │ gzip: 119.72 kB
-✓ built in 1.37s
+✓ built in 1.15s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
@@ -767,3 +767,22 @@ longer poll student-only task/announcement endpoints.
 The Demo bar's Reset now asks for confirmation ("Reset the simulated day to
 07:00? …") before rebuilding the day, so an accidental click cannot wipe the
 current run. Cancel leaves the virtual clock untouched.
+
+
+### AI assistant correctness pass
+
+- Personal answers are now student-only in `/assistant/ask`; staff fall through
+  to the cited public knowledge retriever (regression test added).
+- `answer_what_changed` synthesizes the Connected Campus Day from canonical
+  events (course update, room moves, cooling fault, Wi-Fi, Career Fair) with
+  each event's own time; `answer_why_moved` matches the course named in the
+  question (CSE 214 vs MAT 203).
+- Ask handlers use the tenant timezone instead of a hardcoded New York zone.
+- FERPA and education-records knowledge documents added to all four packs, so
+  the Ask screen's suggested chips have real sources.
+- Grounded LLM answers now pass through `verify_impact_explanation` before
+  returning; ungrounded numbers downgrade coverage to `partial`.
+- Day-runner events carry the step's own timestamp, not the advance time.
+- Pack reload drops the old schema first, preventing stale entity links from
+  colliding with a new pack.
+- New doc: `docs/AI_CAPABILITIES.md`.

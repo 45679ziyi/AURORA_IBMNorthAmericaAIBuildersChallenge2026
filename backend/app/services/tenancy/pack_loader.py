@@ -279,9 +279,16 @@ def _pack_hash(raw_bytes: bytes) -> str:
 # ── DB initialisation for a tenant ────────────────────────────────────────────
 
 def _init_tenant_db(engine) -> None:
-    """Create all tables and the FTS virtual table in a fresh tenant DB."""
+    """Create all tables and the FTS virtual table in a fresh tenant DB.
+
+    A force reload reuses the same SQLite path; dropping the old schema first
+    prevents stale entity links (e.g. an old room link) from surviving and
+    colliding with the new pack.
+    """
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     with engine.connect() as conn:
+        conn.execute(text("DROP TABLE IF EXISTS knowledge_chunks_fts"))
         conn.execute(
             text(
                 "CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_chunks_fts "

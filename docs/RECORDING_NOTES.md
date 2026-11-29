@@ -43,7 +43,7 @@ contenteditable element. Click the page background once if a key does nothing.
 
 ## Pre-flight checklist
 
-- [ ] `cd backend && source .venv/bin/activate && pytest -q` → 499 passed, 3 skipped.
+- [ ] `cd backend && source .venv/bin/activate && pytest -q` → 501 passed, 3 skipped.
 - [ ] `cd frontend && npm run type-check` → 0 errors; `npm run build` → success.
 - [ ] Backend and Vite are running; `http://localhost:5173` loads.
 - [ ] Tenant **SBU Demo**, persona **Alex (Student)**, click **Start the day**.

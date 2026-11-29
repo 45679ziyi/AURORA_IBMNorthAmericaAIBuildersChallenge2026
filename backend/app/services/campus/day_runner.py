@@ -514,6 +514,10 @@ def run_day_steps(db: Session, scenario: dict, anchor: date, tz, now: datetime) 
         if at > now:
             continue
         handler = _HANDLERS.get(step.get("kind", ""))
+        previous_now = ctx.now
+        # Events and notifications must carry the step's own time, not the
+        # clock value at the end of a multi-hour advance.
+        ctx.now = at
         try:
             if handler is not None:
                 handler(ctx, step)
@@ -522,6 +526,8 @@ def run_day_steps(db: Session, scenario: dict, anchor: date, tz, now: datetime) 
         except Exception as exc:
             db.rollback()
             _log.warning("day step %s (%s) failed: %s", sid, step.get("kind"), exc)
+        finally:
+            ctx.now = previous_now
         executed.add(sid)
 
     state.executed_step_ids = json.dumps(sorted(executed))

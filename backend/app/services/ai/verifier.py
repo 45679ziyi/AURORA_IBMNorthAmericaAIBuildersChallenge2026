@@ -39,6 +39,10 @@ def verify_impact_explanation(output: str, fact_set: dict) -> VerificationResult
     def _flatten(v: object) -> None:
         if isinstance(v, str):
             fact_strings.add(v.lower())
+            # Ground numbers and room/building tokens inside free text too.
+            fact_strings.update(_extract_numbers(v))
+            for tok in re.findall(r'\b[A-Z]{2,4}[-\s]\d{3,4}\b', v):
+                fact_strings.add(tok.lower())
         elif isinstance(v, (int, float)):
             fact_strings.add(str(int(v)))
         elif isinstance(v, dict):
@@ -59,7 +63,7 @@ def verify_impact_explanation(output: str, fact_set: dict) -> VerificationResult
     # Check building / room tokens: words that look like building codes (ALL-CAPS + digits)
     building_tokens = re.findall(r'\b[A-Z]{2,4}[-\s]\d{3,4}\b', output)
     for tok in building_tokens:
-        if tok.lower() not in fact_strings and tok not in fact_strings:
+        if not any(tok.lower() in fact for fact in fact_strings):
             violations.append(f"Room/building '{tok}' not grounded in facts")
 
     return VerificationResult(

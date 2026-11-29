@@ -517,3 +517,16 @@ def test_suppress_small_count_at_threshold():
     from app.services.authz import suppress_small_count
     assert suppress_small_count(5) == 5
     assert suppress_small_count(100) == 100
+
+
+def test_faculty_cannot_get_student_personal_context(client):
+    """Default campus mode must not leak a student's schedule to staff."""
+    r = client.post(
+        "/api/v1/assistant/ask",
+        json={"question": "What changed today?"},
+        headers={"X-Demo-Actor": "faculty_jordan"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert "Answer built from your campus data" not in body.get("disclaimer", "")
+    assert "your schedule" not in body.get("answer", "").lower()

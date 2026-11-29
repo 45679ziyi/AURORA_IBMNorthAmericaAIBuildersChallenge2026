@@ -366,3 +366,27 @@ def test_faculty_overview_scopes_to_taught_sections(session):
     assert [s["code"] for s in data["sections"]] == ["CSE 214"]
     assert data["sections"][0]["room"] == "JAV LH1"
     assert data["sections"][0]["enrolled"] == 78
+
+
+def test_personal_what_changed_synthesizes_canonical_events(session):
+    _seed_tenant(session, "sbu_demo")
+    from app.services.campus.scenario import load_day_scenario
+    from app.core.clock import set_current_tenant, set_tenant_virtual_now
+    from app.services.campus.ask_personal import answer_personal
+
+    scenario = load_day_scenario(session)
+    tz = pytz.timezone("America/New_York")
+    noon = tz.localize(datetime(2026, 12, 1, 12, 20))
+    set_current_tenant("sbu_demo")
+    set_tenant_virtual_now("sbu_demo", noon)
+    try:
+        run_day_steps(session, scenario, _ANCHOR, tz, noon)
+        answer = answer_personal(session, "What changed today?", noon)
+        assert answer is not None and answer.coverage == "supported"
+        assert "CSE 214 moved to JAV LH1" in answer.answer
+        assert "MAT 203 moved to CS LH2" in answer.answer
+        assert "Career Fair" in answer.answer
+        assert "Wi-Fi degraded" in answer.answer
+    finally:
+        set_current_tenant(None)
+        set_tenant_virtual_now("sbu_demo", None)

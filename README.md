@@ -56,6 +56,13 @@ switcher and chip, presenter hint, opening overlay and "Demo data" chips — for
 clean screenshots, while navigation and tenant switching stay functional. The
 choice persists per tab; the explanatory "simulated" notes remain visible.
 
+The **Ask** screen is a natural-language campus assistant: cited policy answers
+from a per-tenant FTS5 knowledge base, plus a student-only day answerer that
+synthesizes the day's events ("What changed today?", "Where do I need to be
+next?", "Why did CSE 214 move?"). It runs on a deterministic mock provider by
+default, passes grounded LLM output through the verifier, and refuses to give
+staff a student's personal context. Details: [docs/AI_CAPABILITIES.md](docs/AI_CAPABILITIES.md).
+
 A **Measured quality** panel on Trust & Quality draws every evaluation suite as
 a bar against its threshold (with "not run" kept honest), beside an **AI
 verification diff** (model text vs. accepted/rejected facts). Facilities adds an
@@ -238,7 +245,7 @@ and entity-graph room updates — not a seed script.
 
 | Command | Purpose |
 |---|---|
-| `cd backend && pytest -v` | All 499 tests (3 skipped) |
+| `cd backend && pytest -v` | All 501 tests (3 skipped) |
 | `cd backend && python -m evals.run --all` | Regenerate eval report |
 | `cd frontend && npm run type-check` | TypeScript: 0 errors |
 | `cd frontend && npm run build` | Production build |
@@ -285,6 +292,7 @@ and entity-graph room updates — not a seed script.
 | [`docs/SUBMISSION/PROJECT_PAGE.md`](docs/SUBMISSION/PROJECT_PAGE.md) | Standalone project page |
 | [`docs/SUBMISSION/DEMO_SCRIPT_3MIN.md`](docs/SUBMISSION/DEMO_SCRIPT_3MIN.md) | Narrated 3-minute demo script |
 | [`docs/SUBMISSION/SLIDES_OUTLINE.md`](docs/SUBMISSION/SLIDES_OUTLINE.md) | 8–10 slide outline |
+| [`docs/AI_CAPABILITIES.md`](docs/AI_CAPABILITIES.md) | AI features, NL campus Q&A, mock/watsonx status and limits |
 | [`docs/SHOWPIECE_IMPLEMENTATION.md`](docs/SHOWPIECE_IMPLEMENTATION.md) | What was built, verified and left open in the showpiece pass |
 | [`docs/RECORDING_NOTES.md`](docs/RECORDING_NOTES.md) | Presenter keys, reset/replay, pre-flight checklist |
 

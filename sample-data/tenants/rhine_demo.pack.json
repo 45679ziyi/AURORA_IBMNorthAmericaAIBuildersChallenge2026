@@ -913,6 +913,28 @@
    ],
    "text": "Students who need academic accommodations should contact Accessibility Services early in the term. Instructors receive accommodation letters through the official process, not from students directly.",
    "title": "Accessibility and accommodations"
+  },
+  {
+   "data_origin": "synthetic",
+   "id": "kd-ferpa",
+   "publisher": "Registrar (demo)",
+   "tags": [
+    "public",
+    "demo"
+   ],
+   "text": "FERPA is the federal Family Educational Rights and Privacy Act. It gives students the right to inspect and review their education records, to request corrections, and to limit disclosure of personally identifiable information. The university may disclose directory information unless the student opts out. AURORA does not expose education records to staff or other students without an authorized purpose.",
+   "title": "FERPA and education records"
+  },
+  {
+   "data_origin": "synthetic",
+   "id": "kd-records",
+   "publisher": "Registrar (demo)",
+   "tags": [
+    "public",
+    "demo"
+   ],
+   "text": "To access your education records, submit a written request to the Registrar. The university responds within 45 days and arranges a time to review the records. You may ask to amend a record you believe is inaccurate; if the request is denied, you may add a statement of disagreement. Contact the Registrar for the current form and office hours.",
+   "title": "Accessing your education records"
   }
  ],
  "memberships": [

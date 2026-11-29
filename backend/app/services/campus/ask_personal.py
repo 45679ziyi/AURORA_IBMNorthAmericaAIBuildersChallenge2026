@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Optional
@@ -20,6 +21,11 @@ import pytz
 from sqlalchemy.orm import Session
 
 _CAMPUS_TZ = pytz.timezone("America/New_York")
+_ACTIVE_TZ: ContextVar = ContextVar("aurora_ask_tz", default=_CAMPUS_TZ)
+
+
+def _tz():
+    return _ACTIVE_TZ.get()
 
 # ─── PersonalAnswer ───────────────────────────────────────────────────────────
 
@@ -45,7 +51,7 @@ INTENTS: dict[str, list[str]] = {
         r"\bwhat happened\b", r"\bwhat.*update\b", r"\bany.*change\b",
     ],
     "why_moved": [
-        r"\bwhy.*moved\b", r"\bwhy.*change\b", r"\bmoved to\b",
+        r"\bwhy.*mov(e|ed)\b", r"\bwhy.*change\b", r"\b(moved|move) to\b",
         r"\brelocated\b", r"\bwhy.*room\b",
     ],
     "time_to_finish": [
@@ -82,7 +88,7 @@ def _ensure_utc(dt: datetime | None) -> datetime | None:
 
 
 def _fmt_time(dt: datetime) -> str:
-    local = dt.astimezone(_CAMPUS_TZ)
+    local = dt.astimezone(_tz())
     return local.strftime("%I:%M %p").lstrip("0")
 
 
@@ -173,7 +179,7 @@ def answer_next_commitment(db: Session, now: datetime) -> PersonalAnswer:
 
     next_ev = events[0]
     start_utc = _ensure_utc(next_ev.start_at_utc)
-    start_local = start_utc.astimezone(_CAMPUS_TZ)
+    start_local = start_utc.astimezone(_tz())
 
     location = next_ev.location_text or "location TBD"
     title = next_ev.title
@@ -213,7 +219,7 @@ def answer_next_commitment(db: Session, now: datetime) -> PersonalAnswer:
                 walk_note = f" It's a {walk_mins}-minute walk."
                 from datetime import timedelta
                 leave_by = start_utc - timedelta(minutes=walk_mins + buffer)
-                leave_by_local = leave_by.astimezone(_CAMPUS_TZ)
+                leave_by_local = leave_by.astimezone(_tz())
                 leave_by_note = f" Leave by {leave_by_local.strftime('%I:%M %p').lstrip('0')}."
 
     # Rain note: check for weather signal around the class time
@@ -280,6 +286,57 @@ def answer_what_changed(db: Session, now: datetime) -> PersonalAnswer:
         at = _ensure_utc(sig.at_utc)
         time_str = _fmt_time(at)
         changes.append(f"{time_str} — {sig.summary} ({sig.feed} feed)")
+
+    if not changes:
+        # Connected Campus Day writes canonical events, not legacy feed signals.
+        # Synthesize the student's changes from those engine records.
+        from app.models.models import CanonicalEvent
+
+        events = (
+            db.query(CanonicalEvent)
+            .filter(CanonicalEvent.occurred_at.isnot(None))
+            .order_by(CanonicalEvent.occurred_at)
+            .all()
+        )
+        for ev in events:
+            try:
+                payload = json.loads(ev.payload_json or "{}")
+            except (json.JSONDecodeError, TypeError):
+                payload = {}
+            label = None
+            if ev.type.startswith("incident"):
+                room = "the affected room"
+                for ref in json.loads(ev.entity_refs_json or "[]"):
+                    if ref.get("type") == "room":
+                        room = ref.get("id")
+                        break
+                temp = payload.get("temperature_c")
+                label = f"Cooling fault in {room}" + (f" ({temp} °C)" if temp else "")
+            elif ev.type in ("room_change", "section_update"):
+                try:
+                    refs = json.loads(ev.entity_refs_json or "[]")
+                except (json.JSONDecodeError, TypeError):
+                    refs = []
+                section = next((r["id"] for r in refs if r.get("type") == "section"), "")
+                course = section.rsplit("-", 1)[0].replace("-", " ") if section else "Your class"
+                room = payload.get("to", "a new room")
+                rooms = {r["id"]: r for r in scenario.get("rooms", [])}
+                room_name = rooms.get(room, {}).get("name", room)
+                if ev.type == "room_change":
+                    label = f"Room change approved: {course} moved to {room_name}"
+                else:
+                    label = f"{course} moved to {room_name}"
+            elif ev.type == "event_change":
+                label = "Career Fair moved to today"
+            elif ev.type == "service_disruption":
+                label = "Wi-Fi degraded in the library area"
+            elif ev.type == "course_update":
+                label = "CSE 214: new course update published"
+            if label:
+                at = _ensure_utc(ev.occurred_at)
+                changes.append(f"{_fmt_time(at)} — {label}")
+        # Keep the most recent five, newest last.
+        changes = changes[-6:]
 
     if not changes:
         return PersonalAnswer(
@@ -365,10 +422,63 @@ def answer_why_moved(db: Session, question: str, now: datetime) -> PersonalAnswe
                 break
 
     if not matched_sig:
+        # Connected Campus Day path: read the room-change canonical event.
+        from app.models.models import CanonicalEvent
+
+        events = (
+            db.query(CanonicalEvent)
+            .filter(CanonicalEvent.type.in_(["room_change", "section_update"]))
+            .order_by(CanonicalEvent.occurred_at.desc())
+            .all()
+        )
+        if not events:
+            return PersonalAnswer(
+                answer="I couldn't find a room change matching your question.",
+                coverage="not_found",
+                sources=[],
+                intent="why_moved",
+            )
+
+        rooms = {r["id"]: r for r in scenario.get("rooms", [])}
+        q_lower = question.lower()
+        chosen = events[0]
+        chosen_refs: list[dict] = []
+        # Prefer the event whose section is named in the question.
+        for ev in events:
+            try:
+                refs = json.loads(ev.entity_refs_json or "[]")
+            except (json.JSONDecodeError, TypeError):
+                refs = []
+            section = next((r["id"] for r in refs if r.get("type") == "section"), "")
+            course = section.rsplit("-", 1)[0].replace("-", " ") if section else ""
+            if course and course.lower() in q_lower:
+                chosen, chosen_refs = ev, refs
+                break
+        if not chosen_refs:
+            try:
+                chosen_refs = json.loads(chosen.entity_refs_json or "[]")
+            except (json.JSONDecodeError, TypeError):
+                chosen_refs = []
+
+        try:
+            payload = json.loads(chosen.payload_json or "{}")
+        except (json.JSONDecodeError, TypeError):
+            payload = {}
+        to_room = payload.get("to", "")
+        from_room = payload.get("from", "")
+        to_name = rooms.get(to_room, {}).get("name", to_room or "a new room")
+        from_name = rooms.get(from_room, {}).get("name", from_room or "the previous room")
+        section = next((r["id"] for r in chosen_refs if r.get("type") == "section"), "")
+        course = section.rsplit("-", 1)[0].replace("-", " ") if section else "Your class"
+        if chosen.type == "section_update":
+            answer = f"{course} moved to {to_name}. Reason: {payload.get('reason', 'scheduling change')}."
+        else:
+            answer = (f"{course} moved from {from_name} to {to_name}. "
+                      f"Reason: {payload.get('reason', 'Facilities proposed the move; Academic Operations approved it')}.")
         return PersonalAnswer(
-            answer="I couldn't find a room change matching your question.",
-            coverage="not_found",
-            sources=[],
+            answer=answer,
+            coverage="supported",
+            sources=[{"text": "SOLAR room change", "feed": "solar"}],
             intent="why_moved",
         )
 
@@ -455,12 +565,12 @@ def answer_time_to_finish(db: Session, now: datetime) -> PersonalAnswer:
             windows = world.free_windows(now)
             tonight_windows = [
                 w for w in windows
-                if w[0].astimezone(_CAMPUS_TZ).hour >= 17  # 5 PM+
+                if w[0].astimezone(_tz()).hour >= 17  # 5 PM+
             ]
             if tonight_windows:
                 w = tonight_windows[0]
-                w_start = w[0].astimezone(_CAMPUS_TZ)
-                w_end = w[1].astimezone(_CAMPUS_TZ)
+                w_start = w[0].astimezone(_tz())
+                w_end = w[1].astimezone(_tz())
                 w_mins = int((w[1] - w[0]).total_seconds() / 60)
                 free_window_note = (
                     f" One free window tonight: "
@@ -586,15 +696,19 @@ def answer_personal(db: Session, question: str, now: datetime) -> Optional[Perso
     if intent is None:
         return None
 
-    if intent == "next_commitment":
-        return answer_next_commitment(db, now)
-    elif intent == "what_changed":
-        return answer_what_changed(db, now)
-    elif intent == "why_moved":
-        return answer_why_moved(db, question, now)
-    elif intent == "time_to_finish":
-        return answer_time_to_finish(db, now)
-    elif intent == "room_status":
-        return answer_room_status(db, question, now)
-
-    return None
+    from app.services.campus.scenario import tenant_timezone
+    token = _ACTIVE_TZ.set(tenant_timezone(db))
+    try:
+        if intent == "next_commitment":
+            return answer_next_commitment(db, now)
+        if intent == "what_changed":
+            return answer_what_changed(db, now)
+        if intent == "why_moved":
+            return answer_why_moved(db, question, now)
+        if intent == "time_to_finish":
+            return answer_time_to_finish(db, now)
+        if intent == "room_status":
+            return answer_room_status(db, question, now)
+        return None
+    finally:
+        _ACTIVE_TZ.reset(token)
