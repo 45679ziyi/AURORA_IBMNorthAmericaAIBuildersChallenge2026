@@ -3,6 +3,7 @@ import { RotateCcw, Play, Pause, SkipForward, Users, ChevronDown, ChevronUp } fr
 import { advanceSim, resetSim, setDirectorMode, simTakeOver, getDirectorState } from '../api/client'
 import type { SimState } from '../api/client'
 import { getTz } from '../lib/time'
+import { useConfirm } from './ConfirmModal'
 import './DemoBar.css'
 
 type SpeedOption = { label: string; intervalMs: number }
@@ -44,6 +45,7 @@ export function DemoBar({
   simState, onAdvance, onReset, onStop: _onStop, onStaffView,
   playing: playingProp, onPlayingChange,
 }: DemoBarProps) {
+  const { confirm } = useConfirm()
   const [internalPlaying, setInternalPlaying] = useState(false)
   const [speedIdx, setSpeedIdx] = useState(0)
   const [speedOpen, setSpeedOpen] = useState(false)
@@ -105,6 +107,12 @@ export function DemoBar({
   }, [speedOpen])
 
   async function handleReset() {
+    const ok = await confirm(
+      'Reset the simulated day to 07:00? The day is rebuilt from the pack and any hands-on actions are cleared.',
+      'Reset day',
+      'primary',
+    )
+    if (!ok) return
     setPlaying(false)
     try {
       await resetSim()

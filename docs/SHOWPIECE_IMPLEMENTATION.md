@@ -146,8 +146,8 @@ tsc --noEmit             # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-DjYA1XEf.js   405.31 kB │ gzip: 119.65 kB
-✓ built in 1.42s
+dist/assets/index-CAHUSGx1.js   405.47 kB │ gzip: 119.72 kB
+✓ built in 1.37s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece

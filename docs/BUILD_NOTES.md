@@ -660,8 +660,8 @@ tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-DjYA1XEf.js   405.31 kB │ gzip: 119.65 kB
-✓ built in 1.42s
+dist/assets/index-CAHUSGx1.js   405.47 kB │ gzip: 119.72 kB
+✓ built in 1.37s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
@@ -760,3 +760,10 @@ time, headcount and the persona's course-update queue. The pack loader also
 links persona aliases (e.g. `faculty_jordan` → `fac-01`) to the sections they
 teach, so drafting a course update succeeds for the persona. Staff badges no
 longer poll student-only task/announcement endpoints.
+
+
+### Reset guard
+
+The Demo bar's Reset now asks for confirmation ("Reset the simulated day to
+07:00? …") before rebuilding the day, so an accidental click cannot wipe the
+current run. Cancel leaves the virtual clock untouched.
