@@ -43,7 +43,7 @@ function EventHeader({ event }: { event: CanonicalEvent }) {
         {event.classification !== 'institutional' && (
           <span className="badge badge-purple">{event.classification}</span>
         )}
-        <span className="badge badge-sim">SIMULATION</span>
+        <span className="badge badge-sim demo-only">SIMULATION</span>
       </div>
       <h1 className="es-title">{typeLabel}</h1>
       <div className="es-meta-row">
@@ -324,7 +324,7 @@ function ScenarioPanel({ event, role }: { event: CanonicalEvent; role: string })
       <h2 id="scenario-heading">What-if Scenario</h2>
       <p className="es-muted">
         Run a deterministic alternate-room analysis. Results are simulated and do not change any live data.
-        <span className="badge badge-sim" style={{ marginLeft: 8 }}>SYNTHETIC SIMULATION</span>
+        <span className="badge badge-sim demo-only" style={{ marginLeft: 8 }}>SYNTHETIC SIMULATION</span>
       </p>
 
       {/* Create form */}

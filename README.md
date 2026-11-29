@@ -50,6 +50,12 @@ fixture, and each carries a visible `SIMULATION` label.
 | 6 | **A student's day** — classes, automatic study blocks, the moved Career Fair, the conflict hatch and the one workable window | Today | `GET /viz/day` |
 | 7 | **Portability wall** — four universities at the same instant, each with its own clock, term, credit unit and campus shape | Trust & Quality | `GET /viz/portability` |
 
+A temporary **Demo elements / Clean view** toggle in the global header hides
+the demo-only chrome — simulation bar, `SIMULATION` badges, demo persona
+switcher and chip, presenter hint, opening overlay and "Demo data" chips — for
+clean screenshots, while navigation and tenant switching stay functional. The
+choice persists per tab; the explanatory "simulated" notes remain visible.
+
 A **Measured quality** panel on Trust & Quality draws every evaluation suite as
 a bar against its threshold (with "not run" kept honest), beside an **AI
 verification diff** (model text vs. accepted/rejected facts). Facilities adds an

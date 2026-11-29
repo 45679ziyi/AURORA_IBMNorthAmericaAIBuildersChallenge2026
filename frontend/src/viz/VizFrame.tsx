@@ -83,5 +83,5 @@ export function VizFrame({
 
 /** Tiny "simulation" marker used on every visual. */
 export function SimulationTag() {
-  return <span className="viz-sim-tag" title="Computed from the synthetic simulated day">SIMULATION</span>
+  return <span className="viz-sim-tag demo-only" title="Computed from the synthetic simulated day">SIMULATION</span>
 }

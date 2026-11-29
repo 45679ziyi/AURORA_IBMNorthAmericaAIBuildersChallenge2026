@@ -249,3 +249,14 @@
     transition: none;
   }
 }
+
+/* Demo-chrome switch */
+.gh-demo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+@media (max-width: 1240px) {
+  .gh-demo-toggle-label { display: none; }
+}

@@ -52,6 +52,20 @@ contenteditable element. Click the page background once if a key does nothing.
 - [ ] A full dry run of the 3-minute script (`DEMO_SCRIPT_3MIN.md`) with a timer.
 - [ ] A recorded backup of the dry run exists, in case the live demo fails.
 
+## Clean frames vs. the live demo
+
+The header's **Demo elements / Clean view** button toggles every demo-only
+element: the simulation bar, `SIMULATION` badges, the demo persona switcher and
+chip, the presenter hint, the opening overlay and "Demo data" chips. It is for
+still screenshots and clean B-roll only.
+
+- For a customer/clean still: switch it to **Clean view**. Navigation, inbox,
+  theme and the tenant switcher keep working.
+- For the live demo: switch it back to **Demo elements**. The audience should
+  see the SIMULATION bar and the `DEMO PERSONA, NOT AUTHENTICATION` chip.
+- The explanatory notes ("acknowledgments are simulated", "synthetic
+  deterministic series", "AI provider is mock") stay visible either way.
+
 ## What to say — and not to say
 
 Say:

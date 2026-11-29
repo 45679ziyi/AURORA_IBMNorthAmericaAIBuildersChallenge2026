@@ -99,7 +99,8 @@ New (`frontend/src/features/trust/`): `EvalBars.tsx/.css`.
 
 New (`frontend/src/components/`): `GlobalHeader`, `DayOpening`,
 `PresenterKeys`, `CaptionStrip` (+ CSS) and `frontend/src/hooks/usePresenterMode.ts`,
-`frontend/src/lib/demoSession.ts`, `frontend/src/lib/switchTenant.ts`.
+`frontend/src/lib/demoSession.ts`, `frontend/src/lib/switchTenant.ts`,
+`frontend/src/state/demoChrome.tsx` (temporary Demo elements / Clean view switch).
 
 Modified: `App.tsx/.css`, `TodayScreen.tsx`, `FacilitiesScreen.tsx/.css`,
 `EventSpinePage.tsx/.css`, `DemoBar.tsx`, `PersonaSwitcher`, `TenantSwitcher`,
@@ -115,6 +116,12 @@ Timetable datetimes are now serialized with an explicit UTC offset
 (`CalendarEventRead`), so the browser no longer shifts 10:00 AM to 5:00 PM when
 SQLite returns a naive timestamp. This fixed the day timeline, the "next"
 band and the Career Fair window across every tenant.
+
+A temporary **Demo elements / Clean view** switch in the header hides the
+demo-only chrome (simulation bar, SIMULATION badges, demo persona switcher and
+chip, presenter hint, opening overlay, Demo-data chips) via a `demo-only` class;
+it persists in sessionStorage, keeps navigation/tenant switching working, and
+leaves the explanatory "simulated" notes visible.
 
 The legacy Facilities map was removed so the page has exactly one map. The
 work-queue item is now a real `<button>` inside the `<li>` (no nested
@@ -132,9 +139,9 @@ cd frontend && npm run type-check
 tsc --noEmit             # exit 0, 0 errors
 
 cd frontend && npm run build
-✓ 2168 modules transformed
-dist/assets/index-B8RZKDzD.js   401.33 kB │ gzip: 118.53 kB
-✓ built in 1.27s
+✓ 2169 modules transformed
+dist/assets/index-CXfcQ6eA.js   403.48 kB │ gzip: 119.05 kB
+✓ built in 1.50s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 78 screenshots to docs/screenshots/showpiece

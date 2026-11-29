@@ -147,7 +147,7 @@ export function DemoBar({
   const virtualTime = simState.virtual_now ? formatVirtualTime(simState.virtual_now) : '–'
 
   return (
-    <div className="demo-bar" role="status" aria-label="Simulation bar">
+    <div className="demo-bar demo-only" role="status" aria-label="Simulation bar">
       <span className="demo-bar-label">SIMULATION</span>
       <span className="demo-bar-time" aria-label={`Virtual time: ${virtualTime}`}>{virtualTime}</span>
 

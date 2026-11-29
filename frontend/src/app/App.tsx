@@ -26,6 +26,7 @@ import { DemoBar } from '../components/DemoBar'
 import { GlobalHeader, type ThemeChoice } from '../components/GlobalHeader'
 import { PresenterKeys } from '../components/PresenterKeys'
 import { CaptionStrip } from '../components/CaptionStrip'
+import { DemoChromeProvider, useDemoChrome } from '../state/demoChrome'
 import { DayOpening } from '../components/DayOpening'
 import { useNow } from '../hooks/useNow'
 import { useIdentity } from '../hooks/useIdentity'
@@ -91,6 +92,8 @@ function AppShell() {
   const { badges } = useBadges()
   const { simState } = useNow()
   const demoBarActive = simState?.mode === 'scenario'
+  const { on: chromeOn } = useDemoChrome()
+  const showDemoBar = demoBarActive && chromeOn
   const { me, personas, currentActor, currentTenant, switchActor } = useIdentity()
   // U2: load tenant config to set timezone + clock for lib/time
   useTenantConfig()
@@ -118,7 +121,7 @@ function AppShell() {
   // Stop playback when a scenario ends — the bar (and its loop) is gone.
   useEffect(() => {
     if (!demoBarActive) setPlaying(false)
-  }, [demoBarActive])
+  }, [showDemoBar])
 
   // Build nav items from me.nav (dynamic, role-aware)
   const navItems = useMemo(() => {
@@ -143,7 +146,7 @@ function AppShell() {
   // --demo-bar-height + --global-header-height, so nothing overlaps.
   useEffect(() => {
     const root = document.documentElement
-    if (!demoBarActive) {
+    if (!showDemoBar) {
       root.style.setProperty('--demo-bar-height', '0px')
       return
     }
@@ -163,7 +166,7 @@ function AppShell() {
     const ro = new ResizeObserver(sync)
     ro.observe(bar)
     return () => ro.disconnect()
-  }, [demoBarActive])
+  }, [showDemoBar])
 
   // React to OS theme changes when choice = 'system'
   useEffect(() => {
@@ -195,7 +198,7 @@ function AppShell() {
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
       {/* ── Demo / Simulation bar (fixed, above the global header) ─────── */}
-      {demoBarActive && simState && (
+      {showDemoBar && simState && (
         <DemoBar
           simState={simState}
           playing={playing}
@@ -314,7 +317,7 @@ function AppShell() {
       )}
       {captionVisible && <CaptionStrip simState={simState} />}
 
-      <DayOpening />
+      {chromeOn && <DayOpening />}
       <Toast />
     </div>
   )
@@ -325,7 +328,9 @@ export default function App() {
     <ToastProvider>
       <ConfirmProvider>
         <BadgesProvider>
-          <AppShell />
+          <DemoChromeProvider>
+            <AppShell />
+          </DemoChromeProvider>
         </BadgesProvider>
       </ConfirmProvider>
     </ToastProvider>

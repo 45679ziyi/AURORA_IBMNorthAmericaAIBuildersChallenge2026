@@ -39,7 +39,7 @@ export function PresenterKeys({ open, onToggle, onClose }: Props) {
   }, [open, onClose])
 
   return (
-    <div className="presenter-keys" ref={wrapRef}>
+    <div className="presenter-keys demo-only" ref={wrapRef}>
       {open && (
         <div id="presenter-legend" className="presenter-legend" role="dialog" aria-label="Presenter keys">
           <div className="presenter-legend-head">

@@ -16,13 +16,14 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Monitor, Sun, Moon, Shield, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { Monitor, Sun, Moon, Shield, ChevronDown, SlidersHorizontal, Eye, EyeOff } from 'lucide-react'
 import type { PersonaInfo, SimState } from '../api/client'
 import { startScenario } from '../api/client'
 import { PersonaSwitcher } from './PersonaSwitcher'
 import { TenantSwitcher } from './TenantSwitcher'
 import { InboxBell } from '../features/inbox/InboxBell'
 import { formatDay, formatTime } from '../lib/time'
+import { useDemoChrome } from '../state/demoChrome'
 import './GlobalHeader.css'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
@@ -97,6 +98,7 @@ export function GlobalHeader({
   personas, currentActor, currentTenant, onSwitchActor, simState,
 }: GlobalHeaderProps) {
   const navigate = useNavigate()
+  const { on: chromeOn, toggle: toggleChrome } = useDemoChrome()
   const compact = useMediaQuery(COMPACT_QUERY)
   const [panelOpen, setPanelOpen] = useState(false)
   const [startingDay, setStartingDay] = useState(false)
@@ -206,7 +208,7 @@ export function GlobalHeader({
             <span className="gh-spacer" />
             <div className="gh-controls">
               {clock && (
-                <span className="gh-clock" aria-label={`Simulation time ${clock.day} ${clock.time}`}>
+                <span className="gh-clock demo-only" aria-label={`Simulation time ${clock.day} ${clock.time}`}>
                   <span className="gh-clock-dot" aria-hidden="true" />
                   <span className="gh-clock-day">{clock.day}</span>
                   <time dateTime={clock.iso}>{clock.time}</time>
@@ -215,7 +217,7 @@ export function GlobalHeader({
               {!scenarioActive && (
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm gh-start-day"
+                  className="btn btn-primary btn-sm gh-start-day demo-only"
                   onClick={handleStartDay}
                   disabled={startingDay}
                   title="Start the Connected Campus Day simulation"
@@ -224,7 +226,7 @@ export function GlobalHeader({
                 </button>
               )}
               <TenantSwitcher key={`tenant-${currentTenant}`} />
-              <span className="gh-persona">
+              <span className="gh-persona demo-only">
                 {personas.length > 0 && (
                   <PersonaSwitcher
                     personas={personas}
@@ -237,6 +239,17 @@ export function GlobalHeader({
                 </span>
               </span>
               <InboxBell onClick={openInbox} />
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm gh-demo-toggle"
+                onClick={toggleChrome}
+                aria-pressed={chromeOn}
+                aria-label={chromeOn ? 'Hide demo-only elements' : 'Show demo-only elements'}
+                title={chromeOn ? 'Hide demo-only elements (clean view)' : 'Show demo-only elements'}
+              >
+                {chromeOn ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+                <span className="gh-demo-toggle-label">{chromeOn ? 'Demo elements' : 'Clean view'}</span>
+              </button>
               <ThemeControl choice={themeChoice} onChange={onThemeChange} />
             </div>
           </>
@@ -245,7 +258,7 @@ export function GlobalHeader({
         {compact && (
           <div className="gh-compact">
             {clock && (
-              <span className="gh-clock gh-clock-sm" aria-label={`Simulation time ${clock.time}`}>
+              <span className="gh-clock gh-clock-sm demo-only" aria-label={`Simulation time ${clock.time}`}>
                 <span className="gh-clock-dot" aria-hidden="true" />
                 <time dateTime={clock.iso}>{clock.time}</time>
               </span>
@@ -286,7 +299,7 @@ export function GlobalHeader({
             <div className="gh-panel-row">
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm demo-only"
                 onClick={handleStartDay}
                 disabled={startingDay}
               >
@@ -299,7 +312,7 @@ export function GlobalHeader({
             <TenantSwitcher key={`tenant-panel-${currentTenant}`} />
           </div>
 
-          <div className="gh-panel-persona">
+          <div className="gh-panel-persona demo-only">
             {personas.length > 0 && (
               <PersonaSwitcher
                 personas={personas}
@@ -312,6 +325,16 @@ export function GlobalHeader({
 
           <div className="gh-panel-row gh-panel-actions">
             <InboxBell onClick={openInbox} />
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm gh-demo-toggle"
+              onClick={toggleChrome}
+              aria-pressed={chromeOn}
+              aria-label={chromeOn ? 'Hide demo-only elements' : 'Show demo-only elements'}
+            >
+              {chromeOn ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+              <span>{chromeOn ? 'Hide demo' : 'Show demo'}</span>
+            </button>
             <ThemeControl choice={themeChoice} onChange={onThemeChange} />
             <button type="button" className="btn btn-ghost btn-sm gh-panel-link" onClick={openPrivacy}>
               <Shield size={14} aria-hidden="true" /> Privacy

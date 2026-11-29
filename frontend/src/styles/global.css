@@ -192,3 +192,6 @@ label { font-size: .9rem; font-weight: 500; display: block; margin-bottom: .25re
 /* ── Spin animation (shared) ────────────────────────────────────────────── */
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin .8s linear infinite; display: inline-block; }
+
+/* Demo-chrome switch: hide elements that exist only for the demo. */
+html[data-demo-elements="off"] .demo-only { display: none !important; }

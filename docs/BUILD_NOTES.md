@@ -659,9 +659,9 @@ cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
-✓ 2168 modules transformed
-dist/assets/index-B8RZKDzD.js   401.33 kB │ gzip: 118.53 kB
-✓ built in 1.27s
+✓ 2169 modules transformed
+dist/assets/index-CXfcQ6eA.js   403.48 kB │ gzip: 119.05 kB
+✓ built in 1.50s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 78 screenshots to docs/screenshots/showpiece
@@ -719,3 +719,13 @@ back to it. These are listed with detail in
   no-fixture guard); `frontend/scripts/text_sweep.py` renders 84 screen/persona
   combinations and fails on raw machine strings; axe 0 serious/critical on
   `/`, `/trust`, `/facilities`, `/events/incident` at 1440/390, dark/light.
+
+
+### Clean-view switch (temporary)
+
+A header toggle hides every element that exists only for the demo: the
+simulation bar, `SIMULATION` badges, demo persona switcher and chip, presenter
+hint, opening overlay and "Demo data" chips. The choice persists per tab; the
+rail/header offset recalculates, navigation and tenant switching stay live, and
+the explanatory "simulated/synthetic" notes remain visible. Axe is clean with
+the switch on and off at 1440/390.

@@ -20,7 +20,7 @@ const DEFAULTS: Record<ChipVariant, string> = {
 export function StatusChip({ variant, label }: StatusChipProps): JSX.Element {
   const text = label ?? DEFAULTS[variant]
   return (
-    <span className={`status-chip status-chip-${variant}`} aria-label={text}>
+    <span className={`status-chip status-chip-${variant}${variant === 'demo' ? ' demo-only' : ''}`} aria-label={text}>
       {text}
     </span>
   )

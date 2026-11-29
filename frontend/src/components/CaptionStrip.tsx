@@ -35,7 +35,7 @@ export function CaptionStrip({ simState }: Props) {
 
   return (
     <div
-      className={`caption-strip${live ? ' caption-strip-live' : ''}`}
+      className={`caption-strip demo-only${live ? ' caption-strip-live' : ''}`}
       role="note"
       aria-label="Current demo moment"
     >

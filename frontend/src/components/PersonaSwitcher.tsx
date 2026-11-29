@@ -77,7 +77,7 @@ export function PersonaSwitcher({ personas, currentActor, onSwitch }: Props) {
       {open && (
         <div className="persona-dropdown">
           {/* NOT AUTHENTICATION disclaimer */}
-          <div className="persona-disclaimer" aria-live="polite">
+          <div className="persona-disclaimer demo-only" aria-live="polite">
             DEMO PERSONA, NOT AUTHENTICATION
           </div>
 
