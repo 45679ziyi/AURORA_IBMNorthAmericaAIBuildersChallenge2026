@@ -90,3 +90,50 @@ Do **not** say:
   `sessionStorage['aurora-opening-seen']`).
 - The Demo bar is horizontally scrollable below 640 px; on a phone the persona
   and tenant controls are behind **Demo controls**.
+
+## Exact 12:20 reset (recommended before a take)
+
+The Reset button rewinds to 07:00 and asks for confirmation. To land exactly on
+the golden frame without touching the UI state:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/sim/start \
+  -H 'Content-Type: application/json' -H 'X-Demo-Tenant: sbu_demo' \
+  -H 'X-Demo-Actor: student_alex' \
+  -d '{"scenario_id":"connected_campus_day"}' >/dev/null
+
+curl -s -X POST http://127.0.0.1:8000/api/v1/sim/advance \
+  -H 'Content-Type: application/json' -H 'X-Demo-Tenant: sbu_demo' \
+  -H 'X-Demo-Actor: student_alex' \
+  -d '{"to":"12:20"}' >/dev/null
+```
+
+Then confirm the frame in the browser: clock **12:20 PM**, Signal flow
+**11 / 2 / 8 / 1**, Event Spine **RESOLVED**, Facilities has **2** work items.
+
+## Three-minute take sheet
+
+| Time | Screen | Action | Beat |
+|---|---|---|---|
+| 0:00 | Today | Opening overlay or 12:20 frame | “Five systems, one student.” |
+| 0:15 | Today | `Space` play → pause | Nine feeds, 11 processed, 2 decisions |
+| 0:50 | Facilities | Persona → Morgan | Map: fault, Wi-Fi, route, move arrow |
+| 1:10 | Event Spine | Click the incident event | Five lanes, **DENIED** node |
+| 1:25 | Event Spine | Persona → Taylor | Approval + green room moved |
+| 1:35 | Today | Persona → Alex | Career Fair window |
+| 2:05 | Today | Tenant → Rhine | 24-hour clock, replay at same story time |
+| 2:35 | Trust & Quality | Click Quality | Eval bars, verification diff, wall |
+| 2:55 | — | Stop recording | Close line |
+
+If you want the reference “Rhine 13:35” frame, advance the tenant to 13:35
+after the switch with the same `advance` call.
+
+## One-take safety
+
+- Do a 20-second test recording first: check the clock is moving, the mic is
+  not clipping, and the browser is at 100% zoom.
+- Keep a second tab already on 12:20 as a backup.
+- If the clock drifts: `advance {"to":"12:20"}` again; no reset needed.
+- If a persona has no data: switch back to Alex, then Start the day.
+- If you hide demo elements for B-roll, switch back to **Demo elements** for
+  the take so the audience sees the SIMULATION bar and persona disclaimer.
