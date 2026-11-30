@@ -53,6 +53,7 @@ export function DemoBar({
   const [directorMode, setDirMode] = useState(false)
   const [pendingSteps, setPendingSteps] = useState<string[]>([])
   const [takingOver, setTakingOver] = useState(false)
+  const [advanceError, setAdvanceError] = useState<string | null>(null)
   const speedRef = useRef<HTMLDivElement>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -71,11 +72,19 @@ export function DemoBar({
   const tick = useCallback(async () => {
     try {
       await advanceSim({ minutes: 1 })
+      setAdvanceError(null)
       onAdvance()
-    } catch {
-      // Silently skip on error
+    } catch (err) {
+      // The backend can stop while the tab is open. Surface it instead of
+      // silently toggling a Play button that does nothing.
+      setPlaying(false)
+      setAdvanceError(
+        err instanceof Error && /HTTP|fetch|network|Failed|ECONN|502|503/i.test(err.message)
+          ? 'Simulation server unreachable — Play paused.'
+          : `Could not advance the simulation${err instanceof Error ? `: ${err.message}` : ''} — Play paused.`,
+      )
     }
-  }, [onAdvance])
+  }, [onAdvance, setPlaying])
 
   useEffect(() => {
     if (playing) {
@@ -124,8 +133,11 @@ export function DemoBar({
     setPlaying(false)
     try {
       await advanceSim({ to_next_signal: true })
+      setAdvanceError(null)
       onAdvance()
-    } catch { /* ignore */ }
+    } catch {
+      setAdvanceError('Could not jump to the next signal — is the backend running?')
+    }
   }
 
   // Load director state
@@ -236,6 +248,11 @@ export function DemoBar({
         >
           Director {directorOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
+        {advanceError && (
+          <span className="demo-bar-error" role="alert">
+            {advanceError}
+          </span>
+        )}
       </div>
 
       {/* Director panel */}

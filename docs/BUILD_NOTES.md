@@ -61,7 +61,7 @@ pytest -v tests/   →   51 passed, 3 warnings in ~1.7s
 ### Build result
 ```
 npm run type-check  →  0 errors
-npm run build       →  ✓ built in 1.15s, 0 errors
+npm run build       →  ✓ built in 0.61s, 0 errors
 
 dist/index.html                                                          1.10 kB │ gzip:  0.61 kB
 dist/assets/bricolage-grotesque-*.woff2    8.61 kB – 41.34 kB (font subsets)
@@ -660,8 +660,8 @@ tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-CAHUSGx1.js   405.47 kB │ gzip: 119.72 kB
-✓ built in 1.15s
+dist/assets/index-79o4nJza.js   405.88 kB │ gzip: 119.89 kB
+✓ built in 0.61s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
@@ -786,3 +786,13 @@ current run. Cancel leaves the virtual clock untouched.
 - Pack reload drops the old schema first, preventing stale entity links from
   colliding with a new pack.
 - New doc: `docs/AI_CAPABILITIES.md`.
+
+
+### Play button resilience
+
+The Demo bar's Play starts a client timer that calls `/sim/advance` every tick.
+If the backend stopped while the tab stayed open, the old code swallowed the
+error and the clock froze while the button still looked pressed. Play now
+pauses itself and shows a visible error (`Simulation server unreachable — Play
+paused.`); clicking Play again after the backend returns resumes without a
+reload.

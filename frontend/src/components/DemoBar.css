@@ -124,3 +124,18 @@
 .demo-bar-steps-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .demo-bar-step-item { font-size: .68rem; padding: 1px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink-muted); }
 .demo-bar-step-more { font-style: italic; }
+
+.demo-bar-error {
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line));
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--red) 12%, var(--panel));
+  color: var(--red);
+  font-size: .7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 340px;
+}

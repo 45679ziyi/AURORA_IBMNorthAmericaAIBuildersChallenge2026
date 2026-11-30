@@ -137,3 +137,17 @@ after the switch with the same `advance` call.
 - If a persona has no data: switch back to Alex, then Start the day.
 - If you hide demo elements for B-roll, switch back to **Demo elements** for
   the take so the audience sees the SIMULATION bar and persona disclaimer.
+
+## “Play 没反应” 排查
+
+Demo bar 的 Play 只负责启动客户端定时器；每一拍都会调用
+`POST /api/v1/sim/advance`。如果后端在录制过程中停了，旧版本会安静地
+失败，按钮看着像被按下但时钟不动。现在会：
+
+- 自动把 Play 切回暂停；
+- 在 bar 右侧显示 `Simulation server unreachable — Play paused.`
+  （或 `Could not advance the simulation: …`）。
+
+处理：确认后端终端还在跑，`curl :8000/api/v1/health` 返回 200，再点一次
+Play 即可继续；不需要刷新页面。若 12:20 已经偏了，用前面的
+`advance {"to":"12:20"}` 重新落位。
