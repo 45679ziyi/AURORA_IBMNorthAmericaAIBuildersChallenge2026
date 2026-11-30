@@ -30,7 +30,7 @@ export function useNow(): { now: Date; simState: SimState | null } {
         setNow(deriveNow(state))
 
         // Reschedule at interval matching mode
-        const intervalMs = state.mode === 'scenario' ? 2_000 : 30_000
+        const intervalMs = state.mode === 'scenario' ? 1_000 : 30_000
         timerRef.current = setTimeout(poll, intervalMs)
       } catch {
         if (!active) return

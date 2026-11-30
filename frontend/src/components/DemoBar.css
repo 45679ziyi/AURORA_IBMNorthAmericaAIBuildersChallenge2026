@@ -26,6 +26,9 @@
 }
 
 .demo-bar-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: .82rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -138,4 +141,23 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 340px;
+}
+
+
+.demo-bar-time.is-playing::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dawn);
+  animation: demo-playing-pulse 1s ease-in-out infinite;
+}
+
+@keyframes demo-playing-pulse {
+  0%, 100% { opacity: .35; transform: scale(.85); }
+  50%      { opacity: 1;   transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-bar-time.is-playing::after { animation: none; opacity: 1; }
 }

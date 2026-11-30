@@ -169,7 +169,7 @@ export function DemoBar({
   return (
     <div className="demo-bar demo-only" role="status" aria-label="Simulation bar">
       <span className="demo-bar-label">SIMULATION</span>
-      <span className="demo-bar-time" aria-label={`Virtual time: ${virtualTime}`}>{virtualTime}</span>
+      <span className={`demo-bar-time${playing ? ' is-playing' : ''}`} aria-label={`Virtual time: ${virtualTime}`}>{virtualTime}</span>
 
       <div className="demo-bar-actions">
         <button
