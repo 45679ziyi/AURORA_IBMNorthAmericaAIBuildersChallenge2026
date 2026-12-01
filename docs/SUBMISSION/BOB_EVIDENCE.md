@@ -230,7 +230,7 @@ commands and honest gap list are in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 **What was verified in that session:**
 ```
-pytest -q                       502 passed, 3 skipped
+pytest -q                       503 passed, 3 skipped
 npm run type-check              0 errors
 npm run build                   ✓ built, 385.92 kB JS
 axe (1440 + 390, dark + light)  0 serious/critical on /, /facilities, /events/incident

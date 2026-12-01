@@ -66,11 +66,18 @@ export function useViz<T>(
 
   useEffect(() => {
     let cancelled = false
-    setState(prev => ({ ...prev, loading: true, error: null }))
+    // Stale-while-revalidate: keep the last good projection on screen while
+    // the next minute is fetched. Showing the loading skeleton on every clock
+    // tick made the map blink once per simulated minute.
+    setState(prev => ({ ...prev, loading: prev.data === null, error: null }))
     loaderRef.current()
       .then(data => { if (!cancelled) setState({ data, loading: false, error: null }) })
       .catch(err => {
-        if (!cancelled) setState({ data: null, loading: false, error: String(err?.message ?? err) })
+        if (!cancelled) {
+          setState(prev => prev.data
+            ? { ...prev, loading: false, error: null }
+            : { data: null, loading: false, error: String(err?.message ?? err) })
+        }
       })
     return () => { cancelled = true }
   }, [refreshKey])

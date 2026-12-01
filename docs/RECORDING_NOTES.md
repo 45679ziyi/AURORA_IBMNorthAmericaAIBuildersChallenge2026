@@ -43,7 +43,7 @@ contenteditable element. Click the page background once if a key does nothing.
 
 ## Pre-flight checklist
 
-- [ ] `cd backend && source .venv/bin/activate && pytest -q` → 502 passed, 3 skipped.
+- [ ] `cd backend && source .venv/bin/activate && pytest -q` → 503 passed, 3 skipped.
 - [ ] `cd frontend && npm run type-check` → 0 errors; `npm run build` → success.
 - [ ] Backend and Vite are running; `http://localhost:5173` loads.
 - [ ] Tenant **SBU Demo**, persona **Alex (Student)**, click **Start the day**.
@@ -157,11 +157,11 @@ Play 即可继续；不需要刷新页面。若 12:20 已经偏了，用前面�
 
 这是正常的“等待下一条信号”窗口，不代表按钮失效：
 
-- Play 后 Demo bar 的时钟每 **1 秒**刷新一次（60× 下每次 +1 模拟分钟）。
+- Play 后 Demo bar 的时钟每 **1 秒**刷新一次；默认 **300×**，每秒 +5 模拟分钟。
 - 大块内容（Signal flow、卡片、计数）只在**下一条时间线步骤**到达时变化。
-  从 **12:20** 开始下一条是 **12:35**，60× 下要等约 **15 秒**。
+  从 **12:20** 开始下一条是 **12:35**，300× 下约 **3 秒**，60× 下约 15 秒。
 - 播放时时钟旁有一个绿色脉冲点；按钮会从 **Play** 变成 **Pause**。
-- 想立刻看到变化，点 **Next signal**（直接到 12:35），或把速度切到 **300×**。
+- 想立刻看到变化，点 **Next signal**：现在会直接跳到下一条时间线事件（12:20 → 12:35），数据同步更新。
 
 如果 3–5 秒后时钟完全不动，且按钮没有变成 Pause，才是不正常：看 bar 右侧
 是否有红色错误提示。

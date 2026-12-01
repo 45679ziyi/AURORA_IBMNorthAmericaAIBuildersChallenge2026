@@ -491,6 +491,18 @@ _HANDLERS = {
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 
+def next_step_utc(scenario: dict, anchor: date, tz, after: datetime):
+    """Return the next Connected Campus Day step strictly after ``after``."""
+    pack = (scenario.get("config") or {}).get("scenario") or {}
+    timeline = pack.get("timeline") or []
+    best = None
+    for step in timeline:
+        at = _local_to_utc(anchor, step.get("at", "00:00"), tz)
+        if at > after and (best is None or at < best):
+            best = at
+    return best
+
+
 def run_day_steps(db: Session, scenario: dict, anchor: date, tz, now: datetime) -> int:
     """Apply every timeline step whose time is <= ``now``. Returns step count."""
     pack = (scenario.get("config") or {}).get("scenario") or {}

@@ -4,6 +4,7 @@ import { advanceSim, resetSim, setDirectorMode, simTakeOver, getDirectorState } 
 import type { SimState } from '../api/client'
 import { getTz } from '../lib/time'
 import { useConfirm } from './ConfirmModal'
+import { useToast } from './Toast'
 import './DemoBar.css'
 
 type SpeedOption = { label: string; intervalMs: number }
@@ -46,14 +47,16 @@ export function DemoBar({
   playing: playingProp, onPlayingChange,
 }: DemoBarProps) {
   const { confirm } = useConfirm()
+  const { showToast } = useToast()
   const [internalPlaying, setInternalPlaying] = useState(false)
-  const [speedIdx, setSpeedIdx] = useState(0)
+  const [speedIdx, setSpeedIdx] = useState(1)  // 300× — 5 simulated minutes per second
   const [speedOpen, setSpeedOpen] = useState(false)
   const [directorOpen, setDirectorOpen] = useState(false)
   const [directorMode, setDirMode] = useState(false)
   const [pendingSteps, setPendingSteps] = useState<string[]>([])
   const [takingOver, setTakingOver] = useState(false)
   const [advanceError, setAdvanceError] = useState<string | null>(null)
+  const [resetting, setResetting] = useState(false)
   const speedRef = useRef<HTMLDivElement>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -123,10 +126,19 @@ export function DemoBar({
     )
     if (!ok) return
     setPlaying(false)
+    setResetting(true)
     try {
-      await resetSim()
-      onReset()
-    } catch { /* ignore */ }
+      const state = await resetSim()
+      const time = state.virtual_now
+        ? new Date(state.virtual_now).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: getTz() })
+        : '07:00'
+      showToast(`Day reset to ${time} — reloading fresh data…`, 'success')
+      // Give the toast a beat, then remount every screen against the new day.
+      window.setTimeout(() => onReset(), 700)
+    } catch (err) {
+      setAdvanceError(`Reset failed${err instanceof Error ? `: ${err.message}` : ''}`)
+      setResetting(false)
+    }
   }
 
   async function handleNextSignal() {
@@ -135,8 +147,12 @@ export function DemoBar({
       await advanceSim({ to_next_signal: true })
       setAdvanceError(null)
       onAdvance()
-    } catch {
-      setAdvanceError('Could not jump to the next signal — is the backend running?')
+    } catch (err) {
+      setAdvanceError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not jump to the next signal — is the backend running?',
+      )
     }
   }
 
@@ -175,10 +191,11 @@ export function DemoBar({
         <button
           className="btn btn-ghost btn-sm demo-bar-btn"
           onClick={handleReset}
+          disabled={resetting}
           title="Reset simulation"
           aria-label="Reset simulation"
         >
-          <RotateCcw size={13} aria-hidden="true" /> Reset
+          <RotateCcw size={13} aria-hidden="true" /> {resetting ? 'Resetting…' : 'Reset'}
         </button>
 
         <button

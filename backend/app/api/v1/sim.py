@@ -257,24 +257,38 @@ def advance_scenario(
     current_naive = current_utc.replace(tzinfo=None) if current_utc.tzinfo else current_utc
 
     if body.to_next_signal:
+        # Connected Campus Day has timeline steps, not legacy feed signals:
+        # jump to the next step so the button produces a visible change.
+        from app.services.campus.day_runner import next_step_utc
+        step_at = next_step_utc(scenario, anchor, tz, current_utc)
+        if step_at is not None:
+            new_utc = step_at
+        else:
+            new_utc = None
+
         # Find the next unapplied signal after current time
-        next_sig = (
+        next_sig = None if new_utc is not None else (
             db.query(Signal)
             .filter(Signal.at_utc > current_naive)
             .order_by(Signal.at_utc)
             .first()
         )
         # Also check fixture for signals not yet persisted
-        if next_sig is None:
+        if new_utc is None and next_sig is None:
             feed = FixtureFeed(scenario, anchor)
             day_end = _hhmm_to_utc(anchor, "23:59", tz)
             all_sigs = feed.poll(current_utc + timedelta(seconds=1), day_end + timedelta(seconds=60))
             if all_sigs:
                 all_sigs.sort(key=lambda s: s.at_utc)
                 new_utc = all_sigs[0].at_utc + timedelta(seconds=1)
+            elif scenario.get("id") == "connected_campus_day":
+                raise HTTPException(status_code=400, detail={
+                    "reason_code": "NO_MORE_EVENTS",
+                    "message": "No more events today. Reset the day to replay it.",
+                })
             else:
                 new_utc = current_utc + timedelta(minutes=1)
-        else:
+        elif new_utc is None:
             # Restore UTC-aware from naive DB value
             sig_at = next_sig.at_utc.replace(tzinfo=timezone.utc) if next_sig.at_utc.tzinfo is None else next_sig.at_utc
             new_utc = sig_at + timedelta(seconds=1)

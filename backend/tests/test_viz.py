@@ -415,3 +415,27 @@ def test_advance_backwards_rebuilds_the_day(session):
     latest_notification = session.query(Notification).order_by(Notification.created_at.desc()).first()
     assert latest_notification is not None and latest_notification.created_at <= cutoff
     assert session.query(WorkItem).count() == 2
+
+
+def test_next_signal_jumps_to_next_timeline_step(session):
+    _seed_tenant(session, "sbu_demo")
+    from fastapi import HTTPException
+    from app.api.v1.sim import start_scenario, advance_scenario
+    from app.schemas.schemas import SimStartRequest, SimAdvanceRequest
+
+    actor = ActorContext("student_alex", "student", "sbu_demo")
+    start_scenario(SimStartRequest(scenario_id="connected_campus_day"), session, actor)
+    advance_scenario(SimAdvanceRequest(to="12:20"), session, actor)
+
+    state = advance_scenario(SimAdvanceRequest(to_next_signal=True), session, actor)
+    assert state.virtual_now == datetime(2026, 12, 1, 17, 35, tzinfo=timezone.utc)
+    flow = viz_service.flow(viz_service.load_day(session, at="12:35"))["counts"]
+    assert flow == {"processed": 12, "decision": 2, "handled": 9, "filtered": 1}
+
+    # At the end of the day there is no next step: say so instead of nudging
+    # the clock by one minute.
+    advance_scenario(SimAdvanceRequest(to="20:00"), session, actor)
+    with pytest.raises(HTTPException) as exc:
+        advance_scenario(SimAdvanceRequest(to_next_signal=True), session, actor)
+    assert exc.value.status_code == 400
+    assert exc.value.detail["reason_code"] == "NO_MORE_EVENTS"

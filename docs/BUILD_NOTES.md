@@ -61,7 +61,7 @@ pytest -v tests/   →   51 passed, 3 warnings in ~1.7s
 ### Build result
 ```
 npm run type-check  →  0 errors
-npm run build       →  ✓ built in 0.63s, 0 errors
+npm run build       →  ✓ built in 0.73s, 0 errors
 
 dist/index.html                                                          1.10 kB │ gzip:  0.61 kB
 dist/assets/bricolage-grotesque-*.woff2    8.61 kB – 41.34 kB (font subsets)
@@ -653,15 +653,15 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-502 passed, 3 skipped, 3 warnings in 14.62s
+503 passed, 3 skipped, 3 warnings in 14.80s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-IMsYfpLs.js   405.90 kB │ gzip: 119.90 kB
-✓ built in 0.63s
+dist/assets/index-CEDgONWI.js   406.39 kB │ gzip: 120.09 kB
+✓ built in 0.73s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
@@ -806,3 +806,20 @@ in the database. It now reseeds the scenario, clears engine records and replays
 the timeline up to the target time. Test: `advance 20:00 → 10:05` returns to
 7/1/5/1 and leaves no event or notification after 10:05; advancing to 20:00
 again restores 14/3/9/2. Regression test added.
+
+
+### Demo feedback pass (next signal, map, reset, speed)
+
+- **Next signal** jumped to the next legacy *Signal*, but the Connected Campus
+  Day has none, so it only moved one minute. It now jumps to the next timeline
+  step (12:20 → 12:35, 12:35 → 13:30) and executes it; at 20:00 it returns
+  `NO_MORE_EVENTS` ("Reset the day to replay it") instead of nudging the clock.
+- **Map blinking**: `useViz` set `loading=true` on every refresh, so the map
+  skeleton replaced the map once per simulated minute. It now keeps the last
+  projection while revalidating (stale-while-revalidate), so the map updates
+  without blanking.
+- **Reset feedback**: Reset now disables itself, shows "Resetting…", toasts
+  the new 07:00 time, then reloads the route so every screen refetches the
+  rebuilt day. Default speed is **300×** (5 min/s), so 12:20 → 12:35 takes
+  about three seconds.
+- Tests: 503 backend, 27 frontend.

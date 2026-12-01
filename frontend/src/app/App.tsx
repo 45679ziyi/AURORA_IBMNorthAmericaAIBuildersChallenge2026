@@ -102,7 +102,7 @@ function AppShell() {
   // Stable callbacks keep DemoBar's auto-advance interval from restarting on
   // every App re-render (useNow re-renders the shell twice a second).
   const handleAdvance = useCallback(() => { /* screens poll via useNow */ }, [])
-  const handleReset = useCallback(() => { /* screens poll via useNow */ }, [])
+  const handleReset = useCallback(() => { window.location.reload() }, [])
   const handleStop = useCallback(() => { /* reserved */ }, [])
   const handleStaffView = useCallback(() => navigate('/campus?tab=operations'), [navigate])
 
