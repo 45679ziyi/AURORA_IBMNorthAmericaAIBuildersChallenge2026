@@ -13,7 +13,9 @@
   padding: 0 var(--sp-4);
   background: color-mix(in srgb, var(--violet) 14%, var(--panel));
   border-bottom: 1px solid color-mix(in srgb, var(--violet) 30%, var(--line));
-  overflow: hidden;
+  /* The speed menu is absolutely positioned below the bar; clipping it here
+     made the button look dead on desktop. */
+  overflow: visible;
 }
 
 .demo-bar-label {
@@ -42,10 +44,10 @@
   align-items: center;
   gap: var(--sp-1);
   flex: 1;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  /* Must stay visible: the speed menu overflows below the bar. */
+  overflow: visible;
 }
-.demo-bar-actions::-webkit-scrollbar { display: none; }
 
 .demo-bar-btn {
   font-size: .75rem;

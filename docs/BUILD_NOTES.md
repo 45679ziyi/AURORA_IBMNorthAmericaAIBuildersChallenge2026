@@ -61,7 +61,7 @@ pytest -v tests/   →   51 passed, 3 warnings in ~1.7s
 ### Build result
 ```
 npm run type-check  →  0 errors
-npm run build       →  ✓ built in 0.70s, 0 errors
+npm run build       →  ✓ built in 0.71s, 0 errors
 
 dist/index.html                                                          1.10 kB │ gzip:  0.61 kB
 dist/assets/bricolage-grotesque-*.woff2    8.61 kB – 41.34 kB (font subsets)
@@ -660,8 +660,8 @@ tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-Jrfq3C4a.js   406.60 kB │ gzip: 120.12 kB
-✓ built in 0.70s
+dist/assets/index-DyOhYWnJ.js   406.60 kB │ gzip: 120.12 kB
+✓ built in 0.71s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
@@ -831,3 +831,12 @@ The speed menu now offers **15×, 30×, 60×, 120×, 300×, 600×, 1200×**.
 High speeds advance several simulated minutes per second (120× = 2 min,
 300× = 5, 600× = 10, 1200× = 20) instead of firing a request every 100 ms, so
 jumps stay cheap while the clock remains responsive. Default is 300×.
+
+
+### Speed menu clipping
+
+The seven-option menu was rendered but clipped by
+`.demo-bar-actions { overflow-x: auto }`, so clicking `300× ▾` looked dead.
+The actions row now wraps instead of scrolling horizontally and keeps
+`overflow: visible`; the menu is visible at 390 and 1440 px. Verified the menu
+opens, lists all seven speeds and selecting one closes it.
