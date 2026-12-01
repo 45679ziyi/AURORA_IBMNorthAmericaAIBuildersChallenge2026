@@ -390,3 +390,28 @@ def test_personal_what_changed_synthesizes_canonical_events(session):
     finally:
         set_current_tenant(None)
         set_tenant_virtual_now("sbu_demo", None)
+
+
+def test_advance_backwards_rebuilds_the_day(session):
+    """Moving the clock back must clear later inbox/work-item/event records."""
+    _seed_tenant(session, "sbu_demo")
+    from app.api.v1.sim import start_scenario, advance_scenario
+    from app.schemas.schemas import SimStartRequest, SimAdvanceRequest
+    from app.models.models import CanonicalEvent, Notification, WorkItem
+
+    actor = ActorContext("student_alex", "student", "sbu_demo")
+    start_scenario(SimStartRequest(scenario_id="connected_campus_day"), session, actor)
+    advance_scenario(SimAdvanceRequest(to="20:00"), session, actor)
+    assert viz_service.flow(viz_service.load_day(session, at="20:00"))["counts"]["processed"] == 14
+
+    advance_scenario(SimAdvanceRequest(to="10:05"), session, actor)
+    flow = viz_service.flow(viz_service.load_day(session, at="10:05"))["counts"]
+    assert flow == {"processed": 7, "decision": 1, "handled": 5, "filtered": 1}
+
+    # No record may sit after the rewound clock.
+    latest_event = session.query(CanonicalEvent).order_by(CanonicalEvent.occurred_at.desc()).first()
+    cutoff = datetime(2026, 12, 1, 15, 5)  # 10:05 EST in naive UTC
+    assert latest_event is not None and latest_event.occurred_at <= cutoff
+    latest_notification = session.query(Notification).order_by(Notification.created_at.desc()).first()
+    assert latest_notification is not None and latest_notification.created_at <= cutoff
+    assert session.query(WorkItem).count() == 2

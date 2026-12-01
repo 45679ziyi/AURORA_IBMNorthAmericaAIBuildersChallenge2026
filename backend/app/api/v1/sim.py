@@ -292,6 +292,17 @@ def advance_scenario(
     if new_utc.tzinfo is None:
         new_utc = new_utc.replace(tzinfo=timezone.utc)
 
+    # Moving the clock backwards must rebuild the day, not just change the
+    # readout: otherwise inbox/work items keep events from the later time.
+    if new_utc < current_utc:
+        from app.services.campus.day_runner import reset_day_records
+
+        seed_scenario(db, scenario, anchor, tz)
+        reset_day_records(db)
+        state.applied_signal_ids = "[]"
+        state.executed_step_ids = "[]"
+        db.commit()
+
     # Advance virtual clock (legacy global + this tenant's own clock)
     set_virtual_now(new_utc)
     set_tenant_virtual_now(actor.tenant_id, new_utc)

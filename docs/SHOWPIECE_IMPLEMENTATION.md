@@ -139,7 +139,7 @@ interactive controls), which cleared the remaining serious axe findings.
 
 ```text
 cd backend && source .venv/bin/activate && python -m pytest -q
-501 passed, 3 skipped, 3 warnings in 25.91s
+502 passed, 3 skipped, 3 warnings in 14.62s
 
 cd frontend && npm run type-check
 tsc --noEmit             # exit 0, 0 errors

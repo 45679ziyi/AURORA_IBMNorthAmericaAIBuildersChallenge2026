@@ -653,7 +653,7 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-501 passed, 3 skipped, 3 warnings in 25.91s
+502 passed, 3 skipped, 3 warnings in 14.62s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
@@ -796,3 +796,13 @@ error and the clock froze while the button still looked pressed. Play now
 pauses itself and shows a visible error (`Simulation server unreachable — Play
 paused.`); clicking Play again after the backend returns resumes without a
 reload.
+
+
+### Time travel is a true rebuild
+
+Advancing the clock **backwards** used to change the readout (and filter the
+flow counts) while later notifications, work items and canonical events stayed
+in the database. It now reseeds the scenario, clears engine records and replays
+the timeline up to the target time. Test: `advance 20:00 → 10:05` returns to
+7/1/5/1 and leaves no event or notification after 10:05; advancing to 20:00
+again restores 14/3/9/2. Regression test added.
