@@ -61,7 +61,7 @@ pytest -v tests/   →   51 passed, 3 warnings in ~1.7s
 ### Build result
 ```
 npm run type-check  →  0 errors
-npm run build       →  ✓ built in 0.71s, 0 errors
+npm run build       →  ✓ built in 0.74s, 0 errors
 
 dist/index.html                                                          1.10 kB │ gzip:  0.61 kB
 dist/assets/bricolage-grotesque-*.woff2    8.61 kB – 41.34 kB (font subsets)
@@ -653,15 +653,15 @@ the V4 build. Full notes in `docs/SHOWPIECE_IMPLEMENTATION.md`.
 
 ```
 cd backend && source .venv/bin/activate && python -m pytest -q
-503 passed, 3 skipped, 3 warnings in 14.80s
+503 passed, 3 skipped, 3 warnings in 14.94s
 
 cd frontend && npm run type-check
 tsc --noEmit   # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-DyOhYWnJ.js   406.60 kB │ gzip: 120.12 kB
-✓ built in 0.71s
+dist/assets/index-VJRHan3a.js   406.77 kB │ gzip: 120.19 kB
+✓ built in 0.74s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
@@ -840,3 +840,12 @@ The seven-option menu was rendered but clipped by
 The actions row now wraps instead of scrolling horizontally and keeps
 `overflow: visible`; the menu is visible at 390 and 1440 px. Verified the menu
 opens, lists all seven speeds and selecting one closes it.
+
+
+### Play at the end of the day
+
+At 20:00 every timeline step is executed, so Play only moved the clock and the
+dashboard stayed still. `/sim/state` now reports the real pending timeline
+steps (tenant-aware, not the legacy scenario), and Play refuses to start with
+"Day complete — Reset to replay it." It also advances once immediately on
+click, so the first change no longer waits for the interval.

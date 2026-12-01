@@ -67,7 +67,7 @@ def _ensure_utc(dt: datetime | None) -> datetime | None:
     return dt
 
 
-def _state_to_response(state: SimState) -> SimStateResponse:
+def _state_to_response(state: SimState, db=None) -> SimStateResponse:
     try:
         applied = json.loads(state.applied_signal_ids)
     except (json.JSONDecodeError, TypeError):
@@ -79,14 +79,20 @@ def _state_to_response(state: SimState) -> SimStateResponse:
     pending: list[str] = []
     if state.mode == "scenario" and state.scenario_id:
         try:
-            from app.services.campus.scenario import load_scenario as _ls
-            sc = _ls(state.scenario_id)
+            if db is not None:
+                from app.services.campus.scenario import resolve_scenario
+                sc = resolve_scenario(db, state.scenario_id)
+                timeline = ((sc.get("config") or {}).get("scenario") or {}).get("timeline") or []
+            else:
+                from app.services.campus.scenario import load_scenario as _ls
+                sc = _ls(state.scenario_id)
+                timeline = sc.get("timeline", [])
             try:
                 executed = set(json.loads(getattr(state, "executed_step_ids", "[]") or "[]"))
             except Exception:
                 executed = set()
             pending = [
-                s["id"] for s in sc.get("timeline", [])
+                s["id"] for s in timeline
                 if s.get("id") and s["id"] not in executed
             ]
         except Exception:
@@ -178,7 +184,7 @@ def get_sim_state(
     state = get_or_create_sim_state(db)
     if state.mode == "scenario" and state.virtual_now is not None:
         set_tenant_virtual_now(actor.tenant_id, state.virtual_now)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 @router.post("/start", response_model=SimStateResponse)
@@ -230,7 +236,7 @@ def start_scenario(
     _run_evaluate(db)
 
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 @router.post("/advance", response_model=SimStateResponse)
@@ -338,7 +344,7 @@ def advance_scenario(
     _run_evaluate(db)
 
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 # ─── Director endpoints ────────────────────────────────────────────────────────
@@ -353,7 +359,7 @@ def set_director(body: dict, db: Session = Depends(get_db)):
     state.director_mode = mode
     db.commit()
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 @router.post("/take-over", response_model=SimStateResponse)
@@ -371,7 +377,7 @@ def take_over(body: dict, db: Session = Depends(get_db)):
     state.director_mode = "off"
     db.commit()
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 @router.post("/reset", response_model=SimStateResponse)
@@ -406,7 +412,7 @@ def reset_sim(
     _run_evaluate(db)
 
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 @router.post("/stop")
@@ -624,7 +630,7 @@ def set_director_mode(body: DirectorBody, db: Session = Depends(get_db)):
     state.director_mode = body.mode
     db.commit()
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)
 
 
 @router.post("/take-over", response_model=SimStateResponse)
@@ -637,4 +643,4 @@ def take_over(body: TakeOverBody, db: Session = Depends(get_db)):
     state.director_mode = "off"
     db.commit()
     db.refresh(state)
-    return _state_to_response(state)
+    return _state_to_response(state, db)

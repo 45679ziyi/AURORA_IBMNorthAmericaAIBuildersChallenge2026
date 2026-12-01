@@ -204,7 +204,17 @@ export function DemoBar({
 
         <button
           className="btn btn-ghost btn-sm demo-bar-btn demo-bar-play"
-          onClick={() => setPlaying(p => !p)}
+          onClick={() => {
+            if (playing) { setPlaying(false); return }
+            if (simState.mode === 'scenario' && (simState.pending_step_ids?.length ?? 0) === 0) {
+              setAdvanceError('Day complete — Reset to replay it.')
+              return
+            }
+            setAdvanceError(null)
+            setPlaying(true)
+            // Advance once immediately so Play has a visible effect on click.
+            void tick()
+          }}
           title={playing ? 'Pause auto-advance' : 'Play auto-advance'}
           aria-label={playing ? 'Pause' : 'Play'}
           aria-pressed={playing}
