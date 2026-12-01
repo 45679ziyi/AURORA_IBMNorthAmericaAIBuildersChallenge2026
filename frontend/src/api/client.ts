@@ -230,6 +230,7 @@ export interface SimState {
   virtual_now: string | null  // ISO UTC when in scenario mode
   applied_signal_ids: string[]
   pending_step_ids?: string[]
+  day_complete?: boolean
 }
 
 export interface Move {

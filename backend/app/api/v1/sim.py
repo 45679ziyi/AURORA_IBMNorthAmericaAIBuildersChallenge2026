@@ -77,6 +77,7 @@ def _state_to_response(state: SimState, db=None) -> SimStateResponse:
     active_persona = getattr(state, "active_persona", None)
     # Compute pending step IDs (in scenario, not yet executed)
     pending: list[str] = []
+    timeline_known = False
     if state.mode == "scenario" and state.scenario_id:
         try:
             if db is not None:
@@ -87,6 +88,7 @@ def _state_to_response(state: SimState, db=None) -> SimStateResponse:
                 from app.services.campus.scenario import load_scenario as _ls
                 sc = _ls(state.scenario_id)
                 timeline = sc.get("timeline", [])
+            timeline_known = bool(timeline)
             try:
                 executed = set(json.loads(getattr(state, "executed_step_ids", "[]") or "[]"))
             except Exception:
@@ -106,6 +108,7 @@ def _state_to_response(state: SimState, db=None) -> SimStateResponse:
         director_mode=director_mode,
         active_persona=active_persona,
         pending_step_ids=pending,
+        day_complete=bool(state.mode == "scenario" and timeline_known and not pending),
     )
 
 

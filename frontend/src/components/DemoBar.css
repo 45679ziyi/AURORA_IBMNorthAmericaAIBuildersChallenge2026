@@ -163,3 +163,15 @@
 @media (prefers-reduced-motion: reduce) {
   .demo-bar-time.is-playing::after { animation: none; opacity: 1; }
 }
+
+.demo-bar-complete {
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line));
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--amber) 14%, var(--panel));
+  color: var(--ink);
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

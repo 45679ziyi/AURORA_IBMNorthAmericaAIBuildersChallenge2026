@@ -322,6 +322,7 @@ class SimStateResponse(BaseModel):
     director_mode: str = "off"      # "off" | "autopilot"
     active_persona: Optional[str] = None
     pending_step_ids: list[str] = []
+    day_complete: bool = False
 
 
 class SignalResponse(BaseModel):

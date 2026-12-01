@@ -74,6 +74,7 @@ export function DemoBar({
   }, [controlled, onPlayingChange, playing])
 
   const currentSpeed = SPEED_OPTIONS[speedIdx]
+  const dayComplete = simState.day_complete === true
 
   // Auto-advance loop
   const tick = useCallback(async () => {
@@ -206,16 +207,14 @@ export function DemoBar({
           className="btn btn-ghost btn-sm demo-bar-btn demo-bar-play"
           onClick={() => {
             if (playing) { setPlaying(false); return }
-            if (simState.mode === 'scenario' && (simState.pending_step_ids?.length ?? 0) === 0) {
-              setAdvanceError('Day complete — Reset to replay it.')
-              return
-            }
+            if (dayComplete) return
             setAdvanceError(null)
             setPlaying(true)
             // Advance once immediately so Play has a visible effect on click.
             void tick()
           }}
-          title={playing ? 'Pause auto-advance' : 'Play auto-advance'}
+          disabled={dayComplete}
+          title={dayComplete ? 'Day complete — Reset to replay' : playing ? 'Pause auto-advance' : 'Play auto-advance'}
           aria-label={playing ? 'Pause' : 'Play'}
           aria-pressed={playing}
         >
@@ -279,6 +278,11 @@ export function DemoBar({
         >
           Director {directorOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
+        {dayComplete && !advanceError && (
+          <span className="demo-bar-complete" role="status">
+            Day complete — Reset to replay
+          </span>
+        )}
         {advanceError && (
           <span className="demo-bar-error" role="alert">
             {advanceError}

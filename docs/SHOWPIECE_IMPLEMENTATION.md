@@ -139,15 +139,15 @@ interactive controls), which cleared the remaining serious axe findings.
 
 ```text
 cd backend && source .venv/bin/activate && python -m pytest -q
-503 passed, 3 skipped, 3 warnings in 14.94s
+503 passed, 3 skipped, 3 warnings in 14.99s
 
 cd frontend && npm run type-check
 tsc --noEmit             # exit 0, 0 errors
 
 cd frontend && npm run build
 ✓ 2169 modules transformed
-dist/assets/index-VJRHan3a.js   406.77 kB │ gzip: 120.19 kB
-✓ built in 0.74s
+dist/assets/index-BY97tyr6.js   406.82 kB │ gzip: 120.20 kB
+✓ built in 0.71s
 
 cd frontend && python3 scripts/visual_shots.py --all-themes
 wrote 82 screenshots to docs/screenshots/showpiece
