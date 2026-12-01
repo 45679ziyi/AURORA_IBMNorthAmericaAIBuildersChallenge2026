@@ -7,11 +7,15 @@ import { useConfirm } from './ConfirmModal'
 import { useToast } from './Toast'
 import './DemoBar.css'
 
-type SpeedOption = { label: string; intervalMs: number }
+type SpeedOption = { label: string; intervalMs: number; minutes: number }
 const SPEED_OPTIONS: SpeedOption[] = [
-  { label: '60×',  intervalMs: 1000 },
-  { label: '300×', intervalMs: 200  },
-  { label: '600×', intervalMs: 100  },
+  { label: '15×',   intervalMs: 4000, minutes: 1  },
+  { label: '30×',   intervalMs: 2000, minutes: 1  },
+  { label: '60×',   intervalMs: 1000, minutes: 1  },
+  { label: '120×',  intervalMs: 1000, minutes: 2  },
+  { label: '300×',  intervalMs: 1000, minutes: 5  },
+  { label: '600×',  intervalMs: 1000, minutes: 10 },
+  { label: '1200×', intervalMs: 1000, minutes: 20 },
 ]
 
 export interface DemoBarProps {
@@ -49,7 +53,7 @@ export function DemoBar({
   const { confirm } = useConfirm()
   const { showToast } = useToast()
   const [internalPlaying, setInternalPlaying] = useState(false)
-  const [speedIdx, setSpeedIdx] = useState(1)  // 300× — 5 simulated minutes per second
+  const [speedIdx, setSpeedIdx] = useState(4)  // 300× — 5 simulated minutes per second
   const [speedOpen, setSpeedOpen] = useState(false)
   const [directorOpen, setDirectorOpen] = useState(false)
   const [directorMode, setDirMode] = useState(false)
@@ -74,7 +78,7 @@ export function DemoBar({
   // Auto-advance loop
   const tick = useCallback(async () => {
     try {
-      await advanceSim({ minutes: 1 })
+      await advanceSim({ minutes: currentSpeed.minutes })
       setAdvanceError(null)
       onAdvance()
     } catch (err) {
@@ -87,7 +91,7 @@ export function DemoBar({
           : `Could not advance the simulation${err instanceof Error ? `: ${err.message}` : ''} — Play paused.`,
       )
     }
-  }, [onAdvance, setPlaying])
+  }, [currentSpeed.minutes, onAdvance, setPlaying])
 
   useEffect(() => {
     if (playing) {

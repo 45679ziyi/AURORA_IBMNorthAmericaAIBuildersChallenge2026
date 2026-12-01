@@ -74,7 +74,7 @@ Every step is visible to the student:
 
 The `sim_state` table (single row, id=1) holds `mode`, `scenario_id`, `anchor_date`, `virtual_now`, and `applied_signal_ids`.
 
-**No background threads or server-side timers.** The browser drives playback: the frontend loop calls `POST /sim/advance` at the chosen speed (60×, 300×, or 600×), the server applies every signal whose time has passed in order, then evaluates the engine once. This makes the scenario fully deterministic and testable.
+**No background threads or server-side timers.** The browser drives playback: the frontend loop calls `POST /sim/advance` at the chosen speed (15×, 30×, 60×, 120×, 300×, 600×, or 1200×), the server applies every signal whose time has passed in order, then evaluates the engine once. This makes the scenario fully deterministic and testable.
 
 Simulation endpoints: `GET /sim/state`, `POST /sim/start`, `POST /sim/advance`, `POST /sim/reset`, `POST /sim/stop`.
 
